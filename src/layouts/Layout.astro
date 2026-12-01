@@ -55,7 +55,7 @@ const { title, description } = Astro.props;
 		</script>
 	</head>
 	<body class="site-body bg-bg-light dark:bg-bg-dark text-text-light dark:text-text-dark font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
-		<header class="sticky top-0 z-50 w-full border-b border-black/5 dark:border-white/10 bg-bg-light/80 dark:bg-bg-dark/80 backdrop-blur-md">
+		<header class="sticky top-0 z-50 w-full border-b border-white/10 bg-bg-light/75 dark:bg-bg-dark/75 backdrop-blur-md">
 			<div class="max-w-6xl mx-auto px-6 h-16 grid grid-cols-12 items-center">
 				<!-- Left: Logo -->
 				<div class="col-span-5 md:col-span-3 flex justify-start min-w-0">
@@ -99,7 +99,7 @@ const { title, description } = Astro.props;
 					<div class="relative group">
 						<Search />
 					</div>
-					<div class="hidden md:block w-px h-3 bg-gray-200 dark:bg-gray-700"></div>
+					<div class="hidden md:block w-px h-3 bg-white/20"></div>
 					<!-- Theme Toggle Button -->
 					<button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark">
 						<svg class="sun block dark:hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
@@ -114,13 +114,13 @@ const { title, description } = Astro.props;
 			</div>
 
 			<!-- Mobile Nav Menu -->
-			<nav id="mobile-menu" class="hidden md:hidden border-t border-black/5 dark:border-white/10 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md">
+			<nav id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md">
 				<div class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1 text-sm font-medium uppercase tracking-widest text-text-muted-light dark:text-text-muted-dark">
-					<a href="/" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Home</a>
-					<a href="/blog" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Blog</a>
-					<a href="/notes" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Notes</a>
-					<a href="/crafts" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Crafts</a>
-					<a href="/library" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Library</a>
+					<a href="/" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Home</a>
+					<a href="/blog" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Blog</a>
+					<a href="/notes" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Notes</a>
+					<a href="/crafts" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Crafts</a>
+					<a href="/library" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Library</a>
 					<a href="/about" class="py-3 hover:text-primary transition-colors">About</a>
 				</div>
 			</nav>
@@ -130,7 +130,7 @@ const { title, description } = Astro.props;
 			<slot />
 		</main>
 
-		<footer class="border-t border-black/5 dark:border-white/10 py-12">
+		<footer class="border-t border-white/10 py-12">
 			<div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
 				<!-- Column 1: Brand -->
 				<div class="col-span-1">
@@ -292,37 +292,73 @@ const { title, description } = Astro.props;
 	</script>
 
 	<style is:global>
-		/* 浅色模式：草纸纤维屑 / 小墨点（稍强）。暗色模式关闭，避免脏感。 */
+		/* 整站都是同一层灰橄榄：柔光在底，细颗粒在上。 */
 		.site-body {
 			overflow-x: clip;
 		}
 
-		.site-body::before {
+		.site-body::before,
+		.site-body::after {
 			content: "";
 			position: fixed;
 			inset: 0;
 			pointer-events: none;
+		}
+
+		.site-body::before {
 			z-index: 0;
-			opacity: 0.78;
-			background-image: url("/images/paper-flecks.png");
-			background-size: 420px 420px;
-			background-repeat: repeat;
-			mix-blend-mode: multiply;
+			background:
+				linear-gradient(118deg,
+					rgba(255, 252, 244, 0.16) 0%,
+					rgba(255, 252, 244, 0.03) 18%,
+					rgba(28, 32, 26, 0.16) 36%,
+					rgba(255, 252, 244, 0.02) 52%,
+					rgba(255, 252, 244, 0.14) 68%,
+					rgba(24, 28, 22, 0.18) 84%,
+					rgba(255, 252, 244, 0.08) 100%),
+				radial-gradient(ellipse 80% 60% at 18% 12%, rgba(232, 228, 214, 0.22), transparent 64%),
+				radial-gradient(ellipse 55% 70% at 82% 78%, rgba(30, 34, 28, 0.2), transparent 70%);
+		}
+
+		.site-body::after {
+			z-index: 0;
+			opacity: 0.38;
+			background-image: url("/images/film-grain.png");
+			background-size: 180px 180px;
+			mix-blend-mode: overlay;
 		}
 
 		html.dark .site-body::before {
-			opacity: 0;
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			.site-body::before {
-				opacity: 0.45;
-			}
+			opacity: 0.72;
 		}
 
 		.site-body > * {
 			position: relative;
 			z-index: 1;
+		}
+
+		.prose :where(a.bg-gray-100) {
+			background-color: rgba(255, 252, 244, 0.1);
+			color: #f4f0e6;
+		}
+
+		.prose {
+			--tw-prose-body: #f4f0e6;
+			--tw-prose-headings: #f7f4ee;
+			--tw-prose-lead: #e6e2d6;
+			--tw-prose-links: #f7f4ee;
+			--tw-prose-bold: #f7f4ee;
+			--tw-prose-counters: #d5d2c6;
+			--tw-prose-bullets: #d5d2c6;
+			--tw-prose-hr: rgba(255, 255, 255, 0.16);
+			--tw-prose-quotes: #f4f0e6;
+			--tw-prose-quote-borders: rgba(255, 255, 255, 0.28);
+			--tw-prose-captions: #d5d2c6;
+			--tw-prose-code: #f4f0e6;
+			--tw-prose-pre-code: #f4f0e6;
+			--tw-prose-pre-bg: rgba(0, 0, 0, 0.28);
+			--tw-prose-th-borders: rgba(255, 255, 255, 0.16);
+			--tw-prose-td-borders: rgba(255, 255, 255, 0.1);
 		}
 	</style>
 

@@ -13,7 +13,7 @@ const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags || []).flat
 			{uniqueTags.map((tag) => (
 				<a 
 					href={`/tags/${tag}`} 
-					class="px-4 py-2 border border-black/10 dark:border-white/10 rounded-full text-sm font-medium hover:border-primary hover:text-primary transition-colors bg-surface-light dark:bg-white/5"
+					class="px-4 py-2 border border-white/15 rounded-full text-sm font-medium hover:border-primary hover:text-primary transition-colors bg-white/10"
 				>
 					#{tag}
 				</a>

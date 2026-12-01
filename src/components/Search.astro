@@ -45,22 +45,19 @@
     
     .search-container {
         --pagefind-ui-scale: 0.8;
-        --pagefind-ui-primary: #1a1a1a;
-        --pagefind-ui-text: #333;
-        --pagefind-ui-background: #fff;
-        --pagefind-ui-border: #e5e5e5;
-        --pagefind-ui-tag: #f5f5f5;
+        --pagefind-ui-primary: #f4f0e6;
+        --pagefind-ui-text: #f4f0e6;
+        --pagefind-ui-background: rgba(60, 64, 54, 0.72);
+        --pagefind-ui-border: rgba(255, 252, 244, 0.22);
+        --pagefind-ui-tag: rgba(255, 252, 244, 0.1);
         --pagefind-ui-border-width: 1px;
         --pagefind-ui-border-radius: 6px;
         --pagefind-ui-font: "Inter", system-ui, sans-serif;
     }
 
     html.dark .search-container {
-        --pagefind-ui-primary: #fff;
-        --pagefind-ui-text: #e5e5e5;
-        --pagefind-ui-background: #1a1a1a;
-        --pagefind-ui-border: #333;
-        --pagefind-ui-tag: #262626;
+        --pagefind-ui-background: rgba(32, 34, 30, 0.82);
+        --pagefind-ui-border: rgba(255, 252, 244, 0.16);
     }
 
     /* Hide default search icon */
@@ -90,7 +87,7 @@
     }
 
     .pagefind-ui__search-input::placeholder {
-        color: #999 !important;
+        color: rgba(244, 240, 230, 0.55) !important;
         opacity: 1 !important;
     }
 
@@ -100,8 +97,8 @@
 
     .pagefind-ui__search-input:focus {
         outline: none !important;
-        border-color: #999 !important;
-        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05) !important;
+        border-color: rgba(244, 240, 230, 0.55) !important;
+        box-shadow: 0 0 0 3px rgba(244, 240, 230, 0.08) !important;
     }
 
     html.dark .pagefind-ui__search-input:focus {
@@ -112,7 +109,7 @@
     /* Clear Button - X Icon */
     .pagefind-ui__search-clear {
         background: transparent !important;
-        color: #999 !important;
+        color: rgba(244, 240, 230, 0.55) !important;
         top: 50% !important;
         transform: translateY(-50%) !important;
         right: 0.75rem !important;
@@ -168,7 +165,7 @@
     /* Results Message */
     .pagefind-ui__message {
         font-size: 0.75rem !important;
-        color: #999 !important;
+        color: rgba(244, 240, 230, 0.55) !important;
         padding: 0.5rem 0.25rem !important;
         border-bottom: 1px solid var(--pagefind-ui-border) !important;
         margin-bottom: 0.5rem !important;
@@ -248,7 +245,7 @@
     }
 
     html.dark .pagefind-ui__result-tag {
-        color: #999 !important;
+        color: rgba(244, 240, 230, 0.55) !important;
     }
 
     /* Load More Button */

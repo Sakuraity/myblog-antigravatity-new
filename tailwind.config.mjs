@@ -5,20 +5,20 @@ export default {
 	theme: {
 		extend: {
 			colors: {
-				// Sage moss + flecked paper (light); dark keeps graphite surfaces
-				primary: '#3E6B48', // 苔绿
+				// Cream mark on the olive field. Used for stamps and active labels.
+				primary: '#f4f0e6',
 
-				// Light Mode (草纸冷灰绿 + 墨点纹理)
-				'bg-light': '#EEEEE6',
-				'surface-light': '#F7F7F1', // 卡片/浮层背景
-				'text-light': '#1C1E1A',
-				'text-muted-light': '#5B6158',
+				// The whole site sits on the same gray-olive atmosphere.
+				'bg-light': '#6a7064',
+				'surface-light': '#5c6256',
+				'text-light': '#f4f0e6',
+				'text-muted-light': '#d5d2c6',
 
-				// Dark Mode (OpenAI/Modern Dark)
-				'bg-dark': '#131316',
-				'surface-dark': '#1C1C21', // 卡片/浮层背景
-				'text-dark': '#EDEDED',
-				'text-muted-dark': '#A1A1AA',
+				// Dark mode is the same material, one step deeper.
+				'bg-dark': '#3c4038',
+				'surface-dark': '#32362f',
+				'text-dark': '#f6f3ec',
+				'text-muted-dark': '#c9c6ba',
 			},
 			fontFamily: {
 				serif: ['"Instrument Serif"', '"Noto Serif SC"', 'serif'],

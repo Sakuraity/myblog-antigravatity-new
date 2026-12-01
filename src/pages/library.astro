@@ -27,8 +27,8 @@ const types = ['all', 'music', 'video', 'book'] as const;
                     data-filter={type}
                     class={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
                         type === 'all' 
-                            ? 'bg-primary text-white' 
-                            : 'bg-gray-100 dark:bg-white/10 text-text-muted-light dark:text-text-muted-dark hover:bg-gray-200 dark:hover:bg-white/20'
+                            ? 'bg-primary text-[#3c4036]' 
+                            : 'bg-white/10 text-text-muted-light hover:bg-white/15'
                     }`}
                 >
                     {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
@@ -84,11 +84,11 @@ const types = ['all', 'music', 'video', 'book'] as const;
                 
                 // Update active tab
                 tabs.forEach(t => {
-                    t.classList.remove('bg-primary', 'text-white');
-                    t.classList.add('bg-gray-100', 'dark:bg-white/10', 'text-text-muted-light', 'dark:text-text-muted-dark');
+                    t.classList.remove('bg-primary', 'text-[#3c4036]');
+                    t.classList.add('bg-white/10', 'text-text-muted-light');
                 });
-                tab.classList.add('bg-primary', 'text-white');
-                tab.classList.remove('bg-gray-100', 'dark:bg-white/10', 'text-text-muted-light', 'dark:text-text-muted-dark');
+                tab.classList.add('bg-primary', 'text-[#3c4036]');
+                tab.classList.remove('bg-white/10', 'text-text-muted-light');
                 
                 // Filter items
                 items.forEach(item => {
