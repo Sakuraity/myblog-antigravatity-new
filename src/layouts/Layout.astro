@@ -55,7 +55,7 @@ const { title, description } = Astro.props;
 		</script>
 	</head>
 	<body class="site-body bg-bg-light dark:bg-bg-dark text-text-light dark:text-text-dark font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
-		<header class="sticky top-0 z-50 w-full border-b border-white/10 bg-bg-light/75 dark:bg-bg-dark/75 backdrop-blur-md">
+		<header class="sticky top-0 z-50 w-full border-b border-black/10 dark:border-white/10 bg-bg-light/70 dark:bg-bg-dark/75 backdrop-blur-md">
 			<div class="max-w-6xl mx-auto px-6 h-16 grid grid-cols-12 items-center">
 				<!-- Left: Logo -->
 				<div class="col-span-5 md:col-span-3 flex justify-start min-w-0">
@@ -99,7 +99,7 @@ const { title, description } = Astro.props;
 					<div class="relative group">
 						<Search />
 					</div>
-					<div class="hidden md:block w-px h-3 bg-white/20"></div>
+					<div class="hidden md:block w-px h-3 bg-black/15 dark:bg-white/20"></div>
 					<!-- Theme Toggle Button -->
 					<button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark">
 						<svg class="sun block dark:hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
@@ -114,13 +114,13 @@ const { title, description } = Astro.props;
 			</div>
 
 			<!-- Mobile Nav Menu -->
-			<nav id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md">
+			<nav id="mobile-menu" class="hidden md:hidden border-t border-black/10 dark:border-white/10 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md">
 				<div class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1 text-sm font-medium uppercase tracking-widest text-text-muted-light dark:text-text-muted-dark">
-					<a href="/" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Home</a>
-					<a href="/blog" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Blog</a>
-					<a href="/notes" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Notes</a>
-					<a href="/crafts" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Crafts</a>
-					<a href="/library" class="py-3 border-b border-white/10 hover:text-primary transition-colors">Library</a>
+					<a href="/" class="py-3 border-b border-black/10 dark:border-white/10 hover:text-primary transition-colors">Home</a>
+					<a href="/blog" class="py-3 border-b border-black/10 dark:border-white/10 hover:text-primary transition-colors">Blog</a>
+					<a href="/notes" class="py-3 border-b border-black/10 dark:border-white/10 hover:text-primary transition-colors">Notes</a>
+					<a href="/crafts" class="py-3 border-b border-black/10 dark:border-white/10 hover:text-primary transition-colors">Crafts</a>
+					<a href="/library" class="py-3 border-b border-black/10 dark:border-white/10 hover:text-primary transition-colors">Library</a>
 					<a href="/about" class="py-3 hover:text-primary transition-colors">About</a>
 				</div>
 			</nav>
@@ -130,7 +130,7 @@ const { title, description } = Astro.props;
 			<slot />
 		</main>
 
-		<footer class="border-t border-white/10 py-12">
+		<footer class="border-t border-black/10 dark:border-white/10 py-12">
 			<div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
 				<!-- Column 1: Brand -->
 				<div class="col-span-1">
@@ -292,7 +292,7 @@ const { title, description } = Astro.props;
 	</script>
 
 	<style is:global>
-		/* 整站都是同一层灰橄榄：柔光在底，细颗粒在上。 */
+		/* 整站是同一张被斜光照着的灰橄榄纸，字是油墨。 */
 		.site-body {
 			overflow-x: clip;
 		}
@@ -309,27 +309,25 @@ const { title, description } = Astro.props;
 			z-index: 0;
 			background:
 				linear-gradient(118deg,
-					rgba(255, 252, 244, 0.16) 0%,
-					rgba(255, 252, 244, 0.03) 18%,
-					rgba(28, 32, 26, 0.16) 36%,
-					rgba(255, 252, 244, 0.02) 52%,
-					rgba(255, 252, 244, 0.14) 68%,
-					rgba(24, 28, 22, 0.18) 84%,
-					rgba(255, 252, 244, 0.08) 100%),
-				radial-gradient(ellipse 80% 60% at 18% 12%, rgba(232, 228, 214, 0.22), transparent 64%),
-				radial-gradient(ellipse 55% 70% at 82% 78%, rgba(30, 34, 28, 0.2), transparent 70%);
+					rgba(255, 248, 230, 0.38) 0%,
+					rgba(255, 248, 230, 0.08) 26%,
+					rgba(40, 44, 34, 0.04) 46%,
+					rgba(255, 246, 226, 0.16) 70%,
+					rgba(32, 36, 28, 0.14) 100%),
+				radial-gradient(ellipse 72% 58% at 8% 0%, rgba(244, 236, 210, 0.5), transparent 62%),
+				radial-gradient(ellipse 48% 62% at 100% 100%, rgba(42, 46, 36, 0.18), transparent 70%);
 		}
 
 		.site-body::after {
 			z-index: 0;
-			opacity: 0.38;
+			opacity: 0.28;
 			background-image: url("/images/film-grain.png");
 			background-size: 180px 180px;
 			mix-blend-mode: overlay;
 		}
 
 		html.dark .site-body::before {
-			opacity: 0.72;
+			opacity: 0.5;
 		}
 
 		.site-body > * {
@@ -338,11 +336,35 @@ const { title, description } = Astro.props;
 		}
 
 		.prose :where(a.bg-gray-100) {
+			background-color: rgba(28, 33, 24, 0.08);
+			color: #1c2118;
+		}
+
+		html.dark .prose :where(a.bg-gray-100) {
 			background-color: rgba(255, 252, 244, 0.1);
 			color: #f4f0e6;
 		}
 
 		.prose {
+			--tw-prose-body: #1c2118;
+			--tw-prose-headings: #1c2118;
+			--tw-prose-lead: #3c4238;
+			--tw-prose-links: #1c2118;
+			--tw-prose-bold: #1c2118;
+			--tw-prose-counters: #3c4238;
+			--tw-prose-bullets: #3c4238;
+			--tw-prose-hr: rgba(28, 33, 24, 0.16);
+			--tw-prose-quotes: #1c2118;
+			--tw-prose-quote-borders: rgba(28, 33, 24, 0.28);
+			--tw-prose-captions: #3c4238;
+			--tw-prose-code: #1c2118;
+			--tw-prose-pre-code: #f4f0e6;
+			--tw-prose-pre-bg: rgba(28, 33, 24, 0.88);
+			--tw-prose-th-borders: rgba(28, 33, 24, 0.16);
+			--tw-prose-td-borders: rgba(28, 33, 24, 0.1);
+		}
+
+		html.dark .prose {
 			--tw-prose-body: #f4f0e6;
 			--tw-prose-headings: #f7f4ee;
 			--tw-prose-lead: #e6e2d6;

@@ -5,14 +5,14 @@ export default {
 	theme: {
 		extend: {
 			colors: {
-				// Cream mark on the olive field. Used for stamps and active labels.
-				primary: '#f4f0e6',
+				// Ink printed on the olive sheet. Stamps, rules, and active labels.
+				primary: '#1c2118',
 
-				// The whole site sits on the same gray-olive atmosphere.
-				'bg-light': '#6a7064',
-				'surface-light': '#5c6256',
-				'text-light': '#f4f0e6',
-				'text-muted-light': '#d5d2c6',
+				// The whole site is one lit gray-olive sheet. Type is ink, so the light can stay visible.
+				'bg-light': '#7a7d70',
+				'surface-light': '#6e7266',
+				'text-light': '#1c2118',
+				'text-muted-light': '#3c4238',
 
 				// Dark mode is the same material, one step deeper.
 				'bg-dark': '#3c4038',

@@ -51,7 +51,7 @@ const { posts } = Astro.props;
               {post.data.tags && post.data.tags.length > 0 && (
                   <div class="flex flex-wrap gap-2 pt-2 relative z-10">
                       {post.data.tags.map((t) => (
-                          <a href={`/tags/${t}`} class={`text-xs font-medium text-text-muted-light dark:text-text-muted-dark bg-white/10 px-2 py-0.5 rounded hover:bg-white/15 transition-colors duration-200 ${t === tag ? 'bg-white/20' : ''}`}>
+                          <a href={`/tags/${t}`} class={`text-xs font-medium text-text-muted-light dark:text-text-muted-dark bg-black/5 dark:bg-white/10 px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15 transition-colors duration-200 ${t === tag ? 'bg-black/10 dark:bg-white/20' : ''}`}>
                               #{t}
                           </a>
                       ))}
