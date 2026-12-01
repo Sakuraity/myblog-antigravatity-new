@@ -41,7 +41,7 @@ const posts = (await getCollection('posts')).sort(
 					{post.data.tags && post.data.tags.length > 0 && (
 						<div class="flex flex-wrap gap-2 pt-2 relative z-10">
 							{post.data.tags.map((tag) => (
-								<a href={`/tags/${tag}`} class="text-xs font-medium text-text-muted-light dark:text-text-muted-dark bg-black/5 dark:bg-white/10 px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15 transition-colors duration-200">
+								<a href={`/tags/${tag}`} class="text-xs font-medium text-text-muted-light dark:text-text-muted-dark bg-gray-100 dark:bg-white/5 px-2 py-0.5 rounded hover:bg-gray-200 dark:hover:bg-white/10 transition-colors duration-200">
 									#{tag}
 								</a>
 							))}

@@ -79,21 +79,21 @@ const relatedPosts = allPosts
 						<p class="text-xl leading-relaxed font-serif text-text-light/90 dark:text-text-dark/90 italic mb-12 text-center">
 							{post.data.description}
 						</p>
-						<hr class="w-24 border-t border-black/15 dark:border-white/15 my-12 mx-auto" />
+						<hr class="w-24 border-t border-black/10 dark:border-white/10 my-12 mx-auto" />
 					</>
 				)}
 				<Content />
 			</div>
 			
 			<!-- 点赞按钮 -->
-			<div class="mt-16 pt-8 border-t border-black/10 dark:border-white/15 flex justify-center">
+			<div class="mt-16 pt-8 border-t border-black/5 dark:border-white/10 flex justify-center">
 				<LikeButton id={post.slug} type="post" />
 			</div>
 		</div>
 	</article>
 
 	<!-- Related Articles -->
-	<div class="border-t border-black/10 dark:border-white/15 mt-12 py-16">
+	<div class="border-t border-black/5 dark:border-white/10 mt-12 py-16 bg-bg-light/50 dark:bg-bg-dark/50">
 		<div class="max-w-2xl mx-auto px-6">
 			<h3 class="font-serif text-xl mb-8 text-text-light dark:text-text-dark">相关文章</h3>
 			<div class="space-y-8">

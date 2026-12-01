@@ -5,20 +5,20 @@ export default {
 	theme: {
 		extend: {
 			colors: {
-				// Ink printed on the olive sheet. Stamps, rules, and active labels.
-				primary: '#1c2118',
+				// Sage moss + flecked paper (light); dark keeps graphite surfaces
+				primary: '#3E6B48', // 苔绿
 
-				// The whole site is one lit gray-olive sheet. Type is ink, so the light can stay visible.
-				'bg-light': '#7a7d70',
-				'surface-light': '#6e7266',
-				'text-light': '#1c2118',
-				'text-muted-light': '#3c4238',
+				// Light Mode (草纸冷灰绿 + 墨点纹理)
+				'bg-light': '#EEEEE6',
+				'surface-light': '#F7F7F1', // 卡片/浮层背景
+				'text-light': '#1C1E1A',
+				'text-muted-light': '#5B6158',
 
-				// Dark mode is the same material, one step deeper.
-				'bg-dark': '#3c4038',
-				'surface-dark': '#32362f',
-				'text-dark': '#f6f3ec',
-				'text-muted-dark': '#c9c6ba',
+				// Dark Mode (OpenAI/Modern Dark)
+				'bg-dark': '#131316',
+				'surface-dark': '#1C1C21', // 卡片/浮层背景
+				'text-dark': '#EDEDED',
+				'text-muted-dark': '#A1A1AA',
 			},
 			fontFamily: {
 				serif: ['"Instrument Serif"', '"Noto Serif SC"', 'serif'],
