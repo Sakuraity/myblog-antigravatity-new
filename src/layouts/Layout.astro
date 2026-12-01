@@ -292,46 +292,26 @@ const { title, description } = Astro.props;
 	</script>
 
 	<style is:global>
-		/* 草纸 + 很轻的灰橄榄气色 + 细颗粒，同一层材质，不分块主视觉。 */
+		/* 浅色模式：草纸纤维屑 / 小墨点。灰橄榄氛围留在首页主视觉里。 */
 		.site-body {
 			overflow-x: clip;
 		}
 
-		.site-body::before,
-		.site-body::after {
+		.site-body::before {
 			content: "";
 			position: fixed;
 			inset: 0;
 			pointer-events: none;
 			z-index: 0;
-		}
-
-		.site-body::before {
 			opacity: 0.78;
-			background-image:
-				url("/images/paper-flecks.png"),
-				radial-gradient(ellipse 88% 52% at 8% -8%, rgba(119, 120, 107, 0.16), transparent 58%),
-				linear-gradient(165deg, rgba(62, 107, 72, 0.09) 0%, transparent 48%, rgba(119, 120, 107, 0.06) 100%);
-			background-size: 420px 420px, 100% 100%, 100% 100%;
-			background-repeat: repeat, no-repeat, no-repeat;
+			background-image: url("/images/paper-flecks.png");
+			background-size: 420px 420px;
+			background-repeat: repeat;
 			mix-blend-mode: multiply;
-		}
-
-		.site-body::after {
-			opacity: 0.11;
-			background-image: url("/images/film-grain.png");
-			background-size: 200px 200px;
-			mix-blend-mode: soft-light;
 		}
 
 		html.dark .site-body::before {
 			opacity: 0;
-			background-image: none;
-		}
-
-		html.dark .site-body::after {
-			opacity: 0.08;
-			mix-blend-mode: overlay;
 		}
 
 		@media (prefers-reduced-motion: reduce) {
