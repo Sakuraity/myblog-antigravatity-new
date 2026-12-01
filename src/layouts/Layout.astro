@@ -56,7 +56,7 @@ const { title, description } = Astro.props;
 	</head>
 	<body class="site-body bg-bg-light dark:bg-bg-dark text-text-light dark:text-text-dark font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
 		<header class="sticky top-0 z-50 w-full border-b border-black/5 dark:border-white/10 bg-bg-light/80 dark:bg-bg-dark/80 backdrop-blur-md">
-			<div class="max-w-6xl mx-auto px-6 h-16 grid grid-cols-12 items-center">
+			<div class="max-w-shell mx-auto px-5 sm:px-6 h-16 grid grid-cols-12 items-center">
 				<!-- Left: Logo -->
 				<div class="col-span-5 md:col-span-3 flex justify-start min-w-0">
 					<a href="/" class="font-serif text-[1.05rem] sm:text-2xl font-normal tracking-tight whitespace-nowrap text-text-light dark:text-text-dark hover:opacity-80 transition-opacity">
@@ -115,7 +115,7 @@ const { title, description } = Astro.props;
 
 			<!-- Mobile Nav Menu -->
 			<nav id="mobile-menu" class="hidden md:hidden border-t border-black/5 dark:border-white/10 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md">
-				<div class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1 text-sm font-medium uppercase tracking-widest text-text-muted-light dark:text-text-muted-dark">
+				<div class="max-w-shell mx-auto px-5 sm:px-6 py-4 flex flex-col gap-1 text-sm font-medium uppercase tracking-widest text-text-muted-light dark:text-text-muted-dark">
 					<a href="/" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Home</a>
 					<a href="/blog" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Blog</a>
 					<a href="/notes" class="py-3 border-b border-black/5 dark:border-white/5 hover:text-primary transition-colors">Notes</a>
@@ -126,12 +126,12 @@ const { title, description } = Astro.props;
 			</nav>
 		</header>
 
-		<main class="flex-grow w-full max-w-6xl mx-auto px-6 py-12" data-pagefind-body>
+		<main class="flex-grow w-full max-w-shell mx-auto px-5 sm:px-6 py-10 md:py-12" data-pagefind-body>
 			<slot />
 		</main>
 
 		<footer class="border-t border-black/5 dark:border-white/10 py-12">
-			<div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+			<div class="max-w-shell mx-auto px-5 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
 				<!-- Column 1: Brand -->
 				<div class="col-span-1">
 					<p class="font-serif text-lg font-normal text-text-light dark:text-text-dark">Kangyuan's Blog</p>
@@ -292,26 +292,46 @@ const { title, description } = Astro.props;
 	</script>
 
 	<style is:global>
-		/* 浅色模式：草纸纤维屑 / 小墨点（稍强）。暗色模式关闭，避免脏感。 */
+		/* 草纸 + 很轻的灰橄榄气色 + 细颗粒，同一层材质，不分块主视觉。 */
 		.site-body {
 			overflow-x: clip;
 		}
 
-		.site-body::before {
+		.site-body::before,
+		.site-body::after {
 			content: "";
 			position: fixed;
 			inset: 0;
 			pointer-events: none;
 			z-index: 0;
+		}
+
+		.site-body::before {
 			opacity: 0.78;
-			background-image: url("/images/paper-flecks.png");
-			background-size: 420px 420px;
-			background-repeat: repeat;
+			background-image:
+				url("/images/paper-flecks.png"),
+				radial-gradient(ellipse 88% 52% at 8% -8%, rgba(119, 120, 107, 0.16), transparent 58%),
+				linear-gradient(165deg, rgba(62, 107, 72, 0.09) 0%, transparent 48%, rgba(119, 120, 107, 0.06) 100%);
+			background-size: 420px 420px, 100% 100%, 100% 100%;
+			background-repeat: repeat, no-repeat, no-repeat;
 			mix-blend-mode: multiply;
+		}
+
+		.site-body::after {
+			opacity: 0.11;
+			background-image: url("/images/film-grain.png");
+			background-size: 200px 200px;
+			mix-blend-mode: soft-light;
 		}
 
 		html.dark .site-body::before {
 			opacity: 0;
+			background-image: none;
+		}
+
+		html.dark .site-body::after {
+			opacity: 0.08;
+			mix-blend-mode: overlay;
 		}
 
 		@media (prefers-reduced-motion: reduce) {

@@ -4,6 +4,10 @@ export default {
 	darkMode: 'class',
 	theme: {
 		extend: {
+			maxWidth: {
+				measure: '36rem',
+				shell: '68rem',
+			},
 			colors: {
 				// Sage moss + flecked paper (light); dark keeps graphite surfaces
 				primary: '#3E6B48', // 苔绿

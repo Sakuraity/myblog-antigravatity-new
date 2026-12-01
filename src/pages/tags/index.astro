@@ -7,7 +7,7 @@ const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags || []).flat
 ---
 
 <Layout title="标签 | Kangyuan's Blog" description="按标签浏览所有文章。">
-	<div class="max-w-2xl mx-auto text-center py-12">
+	<div class="max-w-measure mx-auto text-center py-12">
 		<h1 class="font-serif text-4xl font-normal mb-8">Tags</h1>
 		<div class="flex flex-wrap justify-center gap-4">
 			{uniqueTags.map((tag) => (

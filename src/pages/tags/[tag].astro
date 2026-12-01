@@ -22,7 +22,7 @@ const { posts } = Astro.props;
 ---
 
 <Layout title={`标签: ${tag} | Kangyuan's Blog`} description={`包含标签「${tag}」的所有文章。`}>
-  <div class="max-w-2xl mx-auto py-12">
+  <div class="max-w-measure mx-auto py-12">
     <header class="text-center mb-16">
       <h1 class="text-3xl font-serif font-normal mb-4">#{tag}</h1>
       <p class="text-text-muted-light dark:text-text-muted-dark">包含此标签的所有文章</p>
