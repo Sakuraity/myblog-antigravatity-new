@@ -7,9 +7,8 @@ import { SITE } from '../config';
 
 import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/700.css';
-import '@fontsource/eb-garamond/400.css';
-import '@fontsource/eb-garamond/500.css';
-import '@fontsource/eb-garamond/700.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 
@@ -60,7 +59,7 @@ const { title, description } = Astro.props;
 			<div class="max-w-6xl mx-auto px-6 h-16 grid grid-cols-12 items-center">
 				<!-- Left: Logo -->
 				<div class="col-span-5 md:col-span-3 flex justify-start min-w-0">
-					<a href="/" class="font-serif text-[1.05rem] sm:text-2xl font-bold tracking-tight whitespace-nowrap text-text-light dark:text-text-dark hover:opacity-80 transition-opacity">
+					<a href="/" class="font-serif text-[1.05rem] sm:text-2xl font-normal tracking-tight whitespace-nowrap text-text-light dark:text-text-dark hover:opacity-80 transition-opacity">
 						Kangyuan's Blog
 					</a>
 				</div>
@@ -135,7 +134,7 @@ const { title, description } = Astro.props;
 			<div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
 				<!-- Column 1: Brand -->
 				<div class="col-span-1">
-					<p class="font-serif text-lg font-bold text-text-light dark:text-text-dark">Kangyuan's Blog</p>
+					<p class="font-serif text-lg font-normal text-text-light dark:text-text-dark">Kangyuan's Blog</p>
 				</div>
 				
 				<!-- Column 2: Links -->
@@ -294,6 +293,10 @@ const { title, description } = Astro.props;
 
 	<style is:global>
 		/* 浅色模式：草纸纤维屑 / 小墨点（稍强）。暗色模式关闭，避免脏感。 */
+		.site-body {
+			overflow-x: clip;
+		}
+
 		.site-body::before {
 			content: "";
 			position: fixed;

@@ -21,8 +21,8 @@ export default {
 				'text-muted-dark': '#A1A1AA',
 			},
 			fontFamily: {
-				serif: ['"EB Garamond"', '"Noto Serif SC"', 'serif'],
-				display: ['"EB Garamond"', '"Noto Serif SC"', 'serif'],
+				serif: ['"Instrument Serif"', '"Noto Serif SC"', 'serif'],
+				display: ['"Instrument Serif"', '"Noto Serif SC"', 'serif'],
 				sans: ['"Inter"', 'system-ui', 'sans-serif'],
 			},
 		},
