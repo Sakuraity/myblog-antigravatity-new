@@ -40,12 +40,14 @@ const typeStamp = {
 ---
 
 <Layout title="Kangyuan's Blog">
-	<header class="masthead -mx-6 -mt-12 font-serif">
-		<p class="imprint">Kangyuan’s Blog</p>
-		<h1>Hammer Seeking Nails</h1>
-		<p class="slogan-line">Logic · Emotion · Elegance</p>
+	<header class="masthead -mx-6 -mt-12 px-6 font-serif">
+		<div class="mx-auto max-w-3xl">
+			<p class="imprint">Kangyuan’s Blog</p>
+			<h1>Hammer Seeking Nails</h1>
+			<p class="slogan-line">Logic · Emotion · Elegance</p>
+		</div>
 	</header>
-	<div class="home max-w-3xl pb-24">
+	<div class="home mx-auto max-w-3xl pb-24">
 		{latest && (
 			<article class="feature mt-8 md:mt-12">
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium uppercase tracking-[0.22em] text-text-muted-light dark:text-text-muted-dark">
@@ -204,7 +206,7 @@ const typeStamp = {
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
-		padding: clamp(26px, 6vw, 60px) 6%;
+		padding-block: clamp(26px, 6vw, 60px);
 		background: #24391c;
 		color: #fcf9ea;
 	}

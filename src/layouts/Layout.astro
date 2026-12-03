@@ -128,7 +128,7 @@ const isHome = Astro.url.pathname === '/';
 			</nav>
 		</header>
 
-		<main class="flex-grow w-full max-w-6xl mx-auto px-6 py-12" data-pagefind-body>
+		<main class:list={['flex-grow w-full mx-auto px-6 py-12', { 'max-w-6xl': !isHome }]} data-pagefind-body>
 			<slot />
 		</main>
 
