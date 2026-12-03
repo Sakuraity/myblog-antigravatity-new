@@ -8,7 +8,7 @@ export const SITE = {
     tagline: "安放思考，自由表达，分享创造",
 
     // 站点 URL —— 与 astro.config.mjs 的 site 保持一致
-    url: "https://kangyuan-blog.vercel.app",
+    url: "https://kangyuan-new.pages.dev",
 
     // 作者信息
     author: "Kangyuan",
