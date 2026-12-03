@@ -1,0 +1,81 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NoteCard from '../../components/NoteCard.astro';
+import { getCollection } from 'astro:content';
+import { resolveJikeOriginalUrl } from '../../lib/jike-note.mjs';
+
+export function pageUrl(page: number) {
+    return page === 1 ? '/notes/' : `/notes/${page}/`;
+}
+
+export async function getStaticPaths() {
+    const all = (await getCollection('notes')).sort((a, b) => +b.data.date - +a.data.date || a.slug.localeCompare(b.slug));
+    const size = 30;
+    const total = Math.max(1, Math.ceil(all.length / size));
+    const archive = new Map<string, string>();
+    const monthFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', timeZone: 'Asia/Shanghai' });
+    all.forEach((note, i) => {
+        const month = monthFormat.format(note.data.date);
+        if (!archive.has(month)) archive.set(month, `${pageUrl(Math.floor(i / size) + 1)}#${note.slug}`);
+    });
+    return Array.from({ length: total }, (_, i) => ({
+        params: { page: i ? String(i + 1) : undefined },
+        props: { notes: all.slice(i * size, (i + 1) * size), current: i + 1, total, months: [...archive] },
+    }));
+}
+
+const { notes, current, total, months } = Astro.props;
+const notesWithContent = await Promise.all(
+    notes.map(async (note) => {
+        const { Content } = await note.render();
+        return { note, Content };
+    })
+);
+---
+
+<Layout title={`${current === 1 ? 'Notes' : `Notes · 第 ${current} 页`} | Kangyuan's Blog`} description="零散的笔记、灵感与随手记录。">
+    <div class="max-w-2xl mx-auto py-12">
+        <header class="text-center mb-16">
+            <h1 class="font-serif text-4xl font-bold mb-4">Notes</h1>
+            <p class="text-xl text-text-muted-light dark:text-text-muted-dark italic font-serif">
+                一些临时的想法和闪念记录。
+            </p>
+        </header>
+        {months.length > 0 && <details class="mb-8 text-sm border-y border-current/15 py-3" data-pagefind-ignore>
+            <summary class="cursor-pointer">按月份浏览</summary>
+            <nav aria-label="月份归档" class="mt-3 flex flex-wrap gap-x-5 gap-y-3">
+                {months.map(([label, href]) => <a class="hover:underline" href={href}>{label}</a>)}
+            </nav>
+        </details>}
+        
+        <!-- Timeline -->
+        <div class="relative">
+            {notesWithContent.map(({ note, Content }) => (
+                <NoteCard 
+                    slug={note.slug}
+                    date={note.data.date}
+                    tags={note.data.tags}
+                    originalUrl={resolveJikeOriginalUrl({
+                        jikePostId: note.data.jikePostId,
+                        body: note.body,
+                    })}
+                >
+                    <Content />
+                </NoteCard>
+            ))}
+        </div>
+        {total > 1 && <nav aria-label="笔记分页" data-pagefind-ignore class="mt-8 grid grid-cols-3 items-center border-t pt-5 text-sm">
+            <span>{current > 1 && <a rel="prev" href={pageUrl(current - 1)}>← 上一页</a>}</span>
+            <span class="text-center">{current} / {total}</span>
+            <span class="text-right">{current < total && <a rel="next" href={pageUrl(current + 1)}>下一页 →</a>}</span>
+        </nav>}
+        
+        {notes.length === 0 && (
+            <div class="text-center py-20 text-text-muted-light dark:text-text-muted-dark">
+                <p class="text-lg">暂无笔记</p>
+                <p class="text-sm mt-2">开始记录你的想法吧！</p>
+            </div>
+        )}
+    </div>
+
+</Layout>

@@ -12,7 +12,7 @@ interface Props {
     originalUrl?: string | null;
 }
 
-const { content, date, tags, truncate = false, originalUrl } = Astro.props;
+const { content, date, tags, truncate = false, originalUrl, slug } = Astro.props;
 
 // Generate a truly unique ID using crypto
 const safeId = `note-${crypto.randomUUID()}`;
@@ -23,7 +23,7 @@ const formattedDate = formatNoteDate(date, 'short');
 const formattedTime = formatNoteTime(date);
 ---
 
-<article class="note-card relative pl-6 pb-8 border-l-2 border-gray-200 dark:border-gray-700 last:pb-0">
+<article id={slug} class="note-card scroll-mt-20 relative pl-6 pb-8 border-l-2 border-gray-200 dark:border-gray-700 last:pb-0">
     <!-- Timeline dot -->
     <div class="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-primary"></div>
     
