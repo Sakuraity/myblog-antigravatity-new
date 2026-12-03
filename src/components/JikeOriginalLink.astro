@@ -17,7 +17,7 @@ const { href } = Astro.props;
         border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
         border-radius: 999px;
         background: transparent;
-        color: #777;
+        color: var(--site-muted);
         font-size: 0.68rem;
         font-weight: 600;
         line-height: 1.4;
@@ -29,18 +29,8 @@ const { href } = Astro.props;
 
     .jike-original:hover,
     .jike-original:focus-visible {
-        color: #3e6b48;
-        border-color: #3e6b48;
+        color: var(--site-accent);
+        border-color: var(--site-accent);
         outline: none;
-    }
-
-    :global(.dark) .jike-original {
-        color: #a1a1aa;
-    }
-
-    :global(.dark) .jike-original:hover,
-    :global(.dark) .jike-original:focus-visible {
-        color: #ff5a5a;
-        border-color: #ff5a5a;
     }
 </style>

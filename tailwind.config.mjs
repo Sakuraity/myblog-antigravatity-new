@@ -6,7 +6,7 @@ export default {
 		extend: {
 			colors: {
 				// Sage moss + flecked paper (light); dark keeps graphite surfaces
-				primary: '#3E6B48', // 苔绿
+				primary: 'rgb(var(--primary-rgb) / <alpha-value>)', // 苔绿，随主题调整对比度
 
 				// Light Mode (草纸冷灰绿 + 墨点纹理)
 				'bg-light': '#EEEEE6',

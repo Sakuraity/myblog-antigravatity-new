@@ -65,12 +65,11 @@ const { url, title = "收听本文" } = Astro.props;
 
 <style>
     .audio-player-container {
-        background: linear-gradient(135deg, #3E6B48 0%, #2A4A32 100%);
-        border-radius: 16px;
-        padding: 3px;
+        background: var(--site-surface);
+        border: 1px solid var(--site-rule);
+        border-radius: 4px;
         max-width: 480px;
         margin: 0 auto;
-        box-shadow: 0 10px 40px rgba(62, 107, 72, 0.25);
     }
 
     .audio-player {
@@ -78,13 +77,9 @@ const { url, title = "收听本文" } = Astro.props;
         align-items: center;
         gap: 12px;
         padding: 16px 20px;
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 14px;
+        background: transparent;
+        border-radius: inherit;
         position: relative;
-    }
-
-    :global(.dark) .audio-player {
-        background: rgba(30, 30, 40, 0.95);
     }
 
     .play-btn {
@@ -92,19 +87,18 @@ const { url, title = "收听本文" } = Astro.props;
         height: 48px;
         border-radius: 50%;
         border: none;
-        background: linear-gradient(135deg, #3E6B48 0%, #2A4A32 100%);
-        color: white;
+        background: var(--site-accent);
+        color: var(--site-paper);
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.2s, box-shadow 0.2s;
+        transition: transform 0.2s;
         flex-shrink: 0;
     }
 
     .play-btn:hover {
-        transform: scale(1.08);
-        box-shadow: 0 4px 20px rgba(62, 107, 72, 0.4);
+        transform: scale(1.04);
     }
 
     .play-btn:active {
@@ -131,26 +125,18 @@ const { url, title = "收听本文" } = Astro.props;
     .audio-title {
         font-size: 14px;
         font-weight: 600;
-        color: #374151;
+        color: var(--site-ink);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    :global(.dark) .audio-title {
-        color: #e5e7eb;
-    }
-
     .audio-time {
         font-size: 12px;
-        color: #6b7280;
+        color: var(--site-muted);
         font-family: monospace;
         flex-shrink: 0;
         margin-left: 8px;
-    }
-
-    :global(.dark) .audio-time {
-        color: #9ca3af;
     }
 
     .separator {
@@ -163,19 +149,15 @@ const { url, title = "收听本文" } = Astro.props;
 
     .progress-bar {
         height: 6px;
-        background: #e5e7eb;
+        background: var(--site-rule);
         border-radius: 3px;
         position: relative;
         overflow: visible;
     }
 
-    :global(.dark) .progress-bar {
-        background: #374151;
-    }
-
     .progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #3E6B48 0%, #2A4A32 100%);
+        background: var(--site-accent);
         border-radius: 3px;
         width: 0%;
         transition: width 0.1s linear;
@@ -184,8 +166,8 @@ const { url, title = "收听本文" } = Astro.props;
     .progress-handle {
         width: 14px;
         height: 14px;
-        background: white;
-        border: 2px solid #3E6B48;
+        background: var(--site-surface);
+        border: 2px solid var(--site-accent);
         border-radius: 50%;
         position: absolute;
         top: 50%;
@@ -211,7 +193,7 @@ const { url, title = "收听本文" } = Astro.props;
         height: 32px;
         border: none;
         background: transparent;
-        color: #6b7280;
+        color: var(--site-muted);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -220,13 +202,9 @@ const { url, title = "收听本文" } = Astro.props;
         transition: background 0.2s, color 0.2s;
     }
 
-    :global(.dark) .volume-btn {
-        color: #9ca3af;
-    }
-
     .volume-btn:hover {
-        background: rgba(62, 107, 72, 0.1);
-        color: #3E6B48;
+        background: var(--site-wash);
+        color: var(--site-accent);
     }
 
     .volume-btn svg {
@@ -248,20 +226,16 @@ const { url, title = "收听本文" } = Astro.props;
         height: 4px;
         -webkit-appearance: none;
         appearance: none;
-        background: #e5e7eb;
+        background: var(--site-rule);
         border-radius: 2px;
         cursor: pointer;
-    }
-
-    :global(.dark) .volume-slider {
-        background: #374151;
     }
 
     .volume-slider::-webkit-slider-thumb {
         -webkit-appearance: none;
         width: 12px;
         height: 12px;
-        background: #3E6B48;
+        background: var(--site-accent);
         border-radius: 50%;
         cursor: pointer;
     }
@@ -269,7 +243,7 @@ const { url, title = "收听本文" } = Astro.props;
     .volume-slider::-moz-range-thumb {
         width: 12px;
         height: 12px;
-        background: #3E6B48;
+        background: var(--site-accent);
         border-radius: 50%;
         cursor: pointer;
         border: none;
@@ -287,7 +261,7 @@ const { url, title = "收听本文" } = Astro.props;
     .audio-wave span {
         width: 3px;
         height: 100%;
-        background: linear-gradient(135deg, #3E6B48 0%, #2A4A32 100%);
+        background: var(--site-accent);
         border-radius: 2px;
         animation: wave 1s ease-in-out infinite;
     }

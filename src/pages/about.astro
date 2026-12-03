@@ -143,56 +143,39 @@ if (SITE.email) {
 
 	.contact-row:hover,
 	.contact-row:focus-visible {
-		background-color: color-mix(in srgb, var(--contact-hover, #3E6B48) 4%, transparent);
+		background-color: var(--site-wash);
 		outline: none;
-	}
-
-	:global(.dark) .contact-row:hover,
-	:global(.dark) .contact-row:focus-visible {
-		background-color: color-mix(in srgb, #ffffff 4%, transparent);
 	}
 
 	.contact-label {
 		font-size: 0.7rem;
 		font-weight: 600;
 		letter-spacing: 0.08em;
-		color: #555555;
-	}
-
-	:global(.dark) .contact-label {
-		color: #A1A1AA;
+		color: var(--site-muted);
 	}
 
 	.contact-value {
 		font-size: 0.9rem;
 		font-weight: 500;
-		color: #1A1A1A;
+		color: var(--site-ink);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	:global(.dark) .contact-value {
-		color: #EDEDED;
-	}
-
 	.contact-action {
 		font-size: 0.68rem;
 		letter-spacing: 0.04em;
-		color: #555555;
+		color: var(--site-muted);
 		opacity: 0.72;
 		transition: opacity 180ms ease, color 180ms ease;
 		white-space: nowrap;
 	}
 
-	:global(.dark) .contact-action {
-		color: #A1A1AA;
-	}
-
 	.contact-row:hover .contact-action,
 	.contact-row:focus-visible .contact-action {
 		opacity: 1;
-		color: #3E6B48;
+		color: var(--site-accent);
 	}
 
 	@media (max-width: 520px) {

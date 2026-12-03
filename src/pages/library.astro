@@ -21,15 +21,14 @@ const types = ['all', 'music', 'video', 'book'] as const;
         </header>
         
         <!-- Filter Tabs -->
-        <div class="flex justify-center gap-2 mb-12" id="filter-tabs">
+        <div class="flex justify-center gap-6 mb-10 border-b border-black/10 dark:border-white/10" id="filter-tabs" role="group" aria-label="收藏分类">
             {types.map(type => (
                 <button 
+                    type="button"
                     data-filter={type}
-                    class={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
-                        type === 'all' 
-                            ? 'bg-primary text-white' 
-                            : 'bg-gray-100 dark:bg-white/10 text-text-muted-light dark:text-text-muted-dark hover:bg-gray-200 dark:hover:bg-white/20'
-                    }`}
+                    aria-pressed={type === 'all'}
+                    aria-controls="library-grid"
+                    class="filter-tab px-1 py-3 text-xs font-medium uppercase tracking-widest transition-colors"
                 >
                     {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
                 </button>
@@ -37,7 +36,7 @@ const types = ['all', 'music', 'video', 'book'] as const;
         </div>
         
         <!-- Items Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="library-grid">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12" id="library-grid">
             {allItems.map(item => (
                 <div data-type={item.data.type}>
                     <LibraryCard 
@@ -68,6 +67,25 @@ const types = ['all', 'music', 'video', 'book'] as const;
     </div>
 </Layout>
 
+<style>
+    .filter-tab {
+        color: var(--site-muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+    }
+
+    .filter-tab:hover,
+    .filter-tab[aria-pressed='true'] {
+        color: var(--site-accent);
+        border-bottom-color: var(--site-accent);
+    }
+
+    .filter-tab:focus-visible {
+        outline: 2px solid var(--site-accent);
+        outline-offset: 4px;
+    }
+</style>
+
 <script>
     function initLibraryTabs() {
         const tabsContainer = document.getElementById('filter-tabs');
@@ -84,11 +102,8 @@ const types = ['all', 'music', 'video', 'book'] as const;
                 
                 // Update active tab
                 tabs.forEach(t => {
-                    t.classList.remove('bg-primary', 'text-white');
-                    t.classList.add('bg-gray-100', 'dark:bg-white/10', 'text-text-muted-light', 'dark:text-text-muted-dark');
+                    t.setAttribute('aria-pressed', String(t === tab));
                 });
-                tab.classList.add('bg-primary', 'text-white');
-                tab.classList.remove('bg-gray-100', 'dark:bg-white/10', 'text-text-muted-light', 'dark:text-text-muted-dark');
                 
                 // Filter items
                 items.forEach(item => {

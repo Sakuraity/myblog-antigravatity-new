@@ -10,6 +10,7 @@ import '@fontsource/noto-serif-sc/700.css';
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/700.css';
+import '@fontsource/eb-garamond/latin-400-italic.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 
@@ -294,6 +295,29 @@ const isHome = Astro.url.pathname === '/';
 	</script>
 
 	<style is:global>
+		:root {
+			--primary-rgb: 62 107 72;
+			--site-accent: rgb(var(--primary-rgb));
+			--site-ink: theme('colors.text-light');
+			--site-muted: theme('colors.text-muted-light');
+			--site-paper: theme('colors.bg-light');
+			--site-surface: theme('colors.surface-light');
+			--site-rule: color-mix(in srgb, var(--site-ink) 14%, transparent);
+			--site-wash: color-mix(in srgb, var(--site-accent) 7%, var(--site-surface));
+		}
+
+		html.dark {
+			--primary-rgb: 127 168 138;
+			--site-ink: theme('colors.text-dark');
+			--site-muted: theme('colors.text-muted-dark');
+			--site-paper: theme('colors.bg-dark');
+			--site-surface: theme('colors.surface-dark');
+		}
+
+		.prose {
+			overflow-wrap: anywhere;
+		}
+
 		/* 浅色模式：草纸纤维屑 / 小墨点（稍强）。暗色模式关闭，避免脏感。 */
 		.site-body::before {
 			content: "";
@@ -318,7 +342,8 @@ const isHome = Astro.url.pathname === '/';
 			}
 		}
 
-		.site-body > * {
+		.site-body > main,
+		.site-body > footer {
 			position: relative;
 			z-index: 1;
 		}

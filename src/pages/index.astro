@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import '@fontsource/eb-garamond/latin-400-italic.css';
 import JikeOriginalLink from '../components/JikeOriginalLink.astro';
 import { getCollection } from 'astro:content';
 import { clampNotePreview, formatNoteDate, noteImageSrcs, notePlainText, resolveJikeOriginalUrl } from '../lib/jike-note.mjs';
@@ -115,11 +114,11 @@ const typeStamp = {
 
 		<section class="studio mt-24 md:mt-32" aria-label="Library">
 			<div class="studio-head">
-				<p class="stamp">Library</p>
+				<h2 class="library-label">Library</h2>
 				<a href="/library" class="studio-more">完整收藏</a>
 			</div>
 
-			<div class="shelf" data-shelf>
+			<div class="shelf">
 				{libraryItems.map((item, index) => {
 					const src = coverSrc(item.data.coverImage);
 					const subtitle = item.data.type === 'music'
@@ -128,78 +127,62 @@ const typeStamp = {
 							? item.data.author
 							: item.data.source;
 					return (
-						<a
-							href="/library"
-							class="cover"
-							style={`--i: ${index}; --bob-delay: ${index * 0.4}s`}
-							data-title={item.data.title}
-							data-sub={subtitle || typeStamp[item.data.type]}
-							data-kind={typeStamp[item.data.type]}
-						>
-							<span class="cover-stamp">{typeStamp[item.data.type]}</span>
-							{src ? (
-								<img src={src} alt={item.data.title} loading="lazy" />
-							) : (
-								<span class="cover-fallback">{item.data.title.slice(0, 1)}</span>
-							)}
+						<a href="/library" class="shelf-item" data-kind={item.data.type}>
+							<span class="cover">
+								{src && item.data.type === 'music' && <span class="shelf-record" aria-hidden="true"></span>}
+								{src ? (
+									<img class="cover-art" src={src} alt="" loading="lazy" />
+								) : (
+									<span class="cover-art cover-fallback" aria-hidden="true">{item.data.title.slice(0, 1)}</span>
+								)}
+							</span>
+							<span class="shelf-meta">
+								<span class="shelf-kind">{typeStamp[item.data.type]}</span>
+								<span class="shelf-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+							</span>
+							<span class="shelf-title">{item.data.title}</span>
+							{subtitle && <span class="shelf-sub">{subtitle}</span>}
 						</a>
 					);
 				})}
-			</div>
-
-			<div class="shelf-caption" data-shelf-caption>
-				<p class="shelf-kind" data-shelf-kind>{typeStamp[libraryItems[0]?.data.type ?? 'book']}</p>
-				<p class="shelf-title" data-shelf-title>{libraryItems[0]?.data.title}</p>
-				<p class="shelf-sub" data-shelf-sub>
-					{libraryItems[0]?.data.type === 'music'
-						? libraryItems[0]?.data.artist
-						: libraryItems[0]?.data.type === 'book'
-							? libraryItems[0]?.data.author
-							: libraryItems[0]?.data.source}
-				</p>
 			</div>
 		</section>
 	</div>
 </Layout>
 
 <script>
-	function initShelfCaption() {
-		const shelf = document.querySelector('[data-shelf]');
-		const kind = document.querySelector('[data-shelf-kind]');
-		const title = document.querySelector('[data-shelf-title]');
-		const sub = document.querySelector('[data-shelf-sub]');
-		if (!(shelf instanceof HTMLElement) || !kind || !title || !sub || shelf.dataset.ready) return;
-		shelf.dataset.ready = 'true';
+	document.addEventListener('astro:page-load', () => {
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const items = [...document.querySelectorAll<HTMLElement>('.shelf-item')];
+		if (motion.matches || !items.length) return;
 
-		const apply = (cover: Element | null) => {
-			if (!(cover instanceof HTMLElement)) return;
-			kind.textContent = cover.dataset.kind || '';
-			title.textContent = cover.dataset.title || '';
-			sub.textContent = cover.dataset.sub || '';
+		const animations: Animation[] = [];
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				observer.unobserve(entry.target);
+				animations.push(entry.target.animate(
+					[{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+					{ duration: 650, delay: items.indexOf(entry.target as HTMLElement) * 80, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' },
+				));
+			}
+		}, { threshold: 0.15 });
+		items.forEach((item) => observer.observe(item));
+
+		const cleanup = () => {
+			observer.disconnect();
+			animations.forEach((animation) => animation.cancel());
+			motion.removeEventListener('change', cleanup);
 		};
-
-		shelf.querySelectorAll('.cover').forEach((cover) => {
-			cover.addEventListener('mouseenter', () => apply(cover));
-			cover.addEventListener('focus', () => apply(cover));
-		});
-	}
-
-	document.addEventListener('astro:page-load', initShelfCaption);
+		motion.addEventListener('change', cleanup);
+		document.addEventListener('astro:before-swap', cleanup, { once: true });
+	});
 </script>
 
 <style>
 	.home {
-		--ink: #1c1e1a;
-		--paper: #EEEEE6;
-		--scrap: #e5e6dc;
-		--hot: #3e6b48;
-	}
-
-	:global(.dark) .home {
-		--ink: #f3f0e7;
-		--paper: #1c1c21;
-		--scrap: #26232b;
-		--hot: #7fa88a;
+		--ink: var(--site-ink);
+		--hot: var(--site-accent);
 	}
 
 	.masthead {
@@ -253,8 +236,7 @@ const typeStamp = {
 	}
 
 	.feature,
-	.note-mag,
-	.studio {
+	.note-mag {
 		animation: mast-in 1.05s ease 0.18s both;
 	}
 
@@ -334,7 +316,7 @@ const typeStamp = {
 		gap: 0.2rem;
 		margin-top: 0.35rem;
 		text-decoration: none;
-		color: #777;
+		color: var(--site-muted);
 		transition: color 0.2s ease, transform 0.2s ease;
 	}
 
@@ -352,10 +334,6 @@ const typeStamp = {
 		outline: none;
 	}
 
-	:global(.dark) .note-more {
-		color: #a1a1aa;
-	}
-
 	/* Library */
 	.studio-head {
 		display: flex;
@@ -363,23 +341,16 @@ const typeStamp = {
 		justify-content: space-between;
 		gap: 1rem;
 		margin-bottom: 1.5rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--site-rule);
 	}
 
-	.stamp {
-		display: inline-block;
+	.library-label {
 		margin: 0;
-		padding: 0.18rem 0.58rem 0.12rem;
-		border: 1.5px dashed var(--hot);
-		border-radius: 0.55rem 0.95rem 0.45rem 0.85rem / 0.75rem 0.5rem 0.9rem 0.55rem;
 		color: var(--hot);
 		font-family: "EB Garamond", "Noto Serif SC", serif;
-		font-size: 0.78rem;
-		font-style: italic;
+		font-size: 1.5rem;
 		font-weight: 500;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		transform: rotate(-4deg);
-		opacity: 0.92;
 	}
 
 	.studio-more {
@@ -387,7 +358,7 @@ const typeStamp = {
 		font-weight: 600;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
-		color: #777;
+		color: var(--site-muted);
 		transition: color 0.2s ease, transform 0.2s ease;
 	}
 
@@ -397,48 +368,101 @@ const typeStamp = {
 	}
 
 	.shelf {
-		position: relative;
-		height: 16rem;
-		margin-top: 0.35rem;
-		isolation: isolate;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1.5rem;
+		align-items: start;
+	}
+
+	.shelf-item {
+		--art-rest: none;
+		--art-active: translateY(-7px) rotate(-2deg);
+		--art-transform: var(--art-rest);
+		--record-shift: 0%;
+		--record-play: paused;
+		--shelf-glow: 0;
+		min-width: 0;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.shelf-item[data-kind="book"] {
+		--art-rest: rotate(-3deg);
+		--art-active: translateY(-7px) rotateY(-14deg) rotate(-1deg);
+	}
+
+	.shelf-item[data-kind="book"]:nth-child(even) {
+		--art-rest: rotate(2deg);
+	}
+
+	.shelf-item[data-kind="music"] {
+		--art-active: translate(-7%, -4px) rotate(-4deg);
 	}
 
 	.cover {
-		--spread: 4.55rem;
-		--tilt: calc((var(--i) - 1.5) * 7deg);
-		position: absolute;
-		top: 1.35rem;
-		left: 50%;
-		width: clamp(7.4rem, 21vw, 9.2rem);
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
 		aspect-ratio: 1;
 		overflow: hidden;
-		border: 1.75px solid color-mix(in srgb, var(--ink) 82%, transparent);
-		border-radius: 1.05rem 1.35rem 0.95rem 1.25rem / 1.2rem 0.95rem 1.35rem 1.05rem;
-		background: var(--paper);
-		box-shadow:
-			3px 3px 0 color-mix(in srgb, var(--ink) 55%, transparent),
-			0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
-		transform:
-			translateX(calc(-50% + (var(--i) - 1.5) * var(--spread)))
-			rotate(var(--tilt))
-			translateY(0)
-			scale(1);
-		transform-origin: 50% 85%;
-		animation: cover-bob 3.4s ease-in-out var(--bob-delay) infinite;
-		transition:
-			transform 0.38s cubic-bezier(0.22, 1.15, 0.28, 1),
-			box-shadow 0.38s ease,
-			filter 0.38s ease,
-			z-index 0s;
-		z-index: calc(10 + var(--i));
+		perspective: 700px;
+		border-bottom: 1px solid var(--site-rule);
+		background: linear-gradient(180deg, transparent 15%, var(--site-wash));
 	}
 
-	.cover img,
-	.cover-fallback {
+	.cover::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(ellipse at 50% 80%, rgb(var(--primary-rgb) / .16), transparent 70%);
+		opacity: var(--shelf-glow);
+		transition: opacity 450ms ease;
+	}
+
+	.cover-art {
+		position: relative;
+		z-index: 1;
 		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
+		width: 76%;
+		height: 80%;
+		object-fit: contain;
+		filter: drop-shadow(3px 7px 5px rgb(0 0 0 / .18));
+		transform: var(--art-transform);
+		transform-origin: 50% 85%;
+		transition: transform 600ms cubic-bezier(.2,.7,.2,1);
+	}
+
+	.shelf-item[data-kind="music"] .cover-art {
+		width: 72%;
+		height: 72%;
+	}
+
+	.shelf-record {
+		position: absolute;
+		left: 26%;
+		top: 18%;
+		width: 64%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		box-shadow: 2px 4px 7px rgb(0 0 0 / .2);
+		transform: translateX(var(--record-shift));
+		transition: transform 650ms cubic-bezier(.2,.7,.2,1);
+	}
+
+	.shelf-record::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: 1px solid #454641;
+		border-radius: inherit;
+		background:
+			radial-gradient(circle, var(--site-paper) 0 3%, #b2b69c 3.5% 17%, #31352d 17.5% 19%, transparent 19.5%),
+			repeating-radial-gradient(circle, transparent 0 2px, rgb(255 255 255 / .09) 2.5px 3px, transparent 3.5px 4px),
+			conic-gradient(from 20deg, #171a17, #454a42 40deg, #1b1e1a 75deg, #131613 180deg, #454a42 220deg, #191c18 260deg, #171a17);
+		animation: record-turn 12s linear infinite;
+		animation-play-state: var(--record-play);
 	}
 
 	.cover-fallback {
@@ -446,93 +470,76 @@ const typeStamp = {
 		place-items: center;
 		font-family: "EB Garamond", "Noto Serif SC", serif;
 		font-size: 2.5rem;
-		background: #f3e7d4;
+		background: var(--site-wash);
 		color: var(--hot);
 	}
 
-	.cover-stamp {
-		position: absolute;
-		top: 0.5rem;
-		left: 0.5rem;
-		z-index: 2;
-		padding: 0.12rem 0.42rem 0.08rem;
-		border: 1.5px dashed color-mix(in srgb, var(--ink) 70%, transparent);
-		border-radius: 0.45rem 0.75rem 0.4rem 0.7rem / 0.65rem 0.4rem 0.75rem 0.45rem;
-		background: color-mix(in srgb, var(--scrap) 92%, white);
-		color: color-mix(in srgb, var(--ink) 78%, transparent);
-		font-family: "EB Garamond", "Noto Serif SC", serif;
-		font-size: 0.62rem;
-		font-style: italic;
-		font-weight: 500;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		transform: rotate(-6deg);
-		box-shadow: 1.5px 1.5px 0 color-mix(in srgb, var(--ink) 28%, transparent);
+	/* Touch keeps the resting composition; hover and keyboard share the same reveal. */
+	@media (hover: hover) and (pointer: fine) {
+		.shelf-item:hover {
+			--art-transform: var(--art-active);
+			--record-shift: 10%;
+			--record-play: running;
+			--shelf-glow: 1;
+		}
 	}
 
-	:global(.dark) .cover-stamp {
-		background: #2b2730;
+	.shelf-item:hover .shelf-title,
+	.shelf-item:focus-visible .shelf-title {
+		color: var(--hot);
 	}
 
-	/* Dock-like focus: hovered grows, neighbors ease aside and shrink a little */
-	.shelf:hover .cover,
-	.shelf:focus-within .cover {
-		--spread: 5.35rem;
-		animation-play-state: paused;
-		filter: saturate(0.88) brightness(0.97);
-		transform:
-			translateX(calc(-50% + (var(--i) - 1.5) * var(--spread)))
-			rotate(calc((var(--i) - 1.5) * 3deg))
-			translateY(-0.2rem)
-			scale(0.92);
+	.shelf-item:focus-visible {
+		--art-transform: var(--art-active);
+		--record-shift: 10%;
+		--record-play: running;
+		--shelf-glow: 1;
+		outline: 2px solid var(--hot);
+		outline-offset: 4px;
 	}
 
-	.cover:hover,
-	.cover:focus-visible {
-		z-index: 40;
-		filter: none;
-		box-shadow:
-			5px 7px 0 color-mix(in srgb, var(--ink) 45%, transparent),
-			0 14px 28px color-mix(in srgb, var(--ink) 12%, transparent);
-		transform:
-			translateX(calc(-50% + (var(--i) - 1.5) * var(--spread)))
-			rotate(-1deg)
-			translateY(-1.15rem)
-			scale(1.2);
-		outline: none;
-	}
-
-	.shelf-caption {
-		margin-top: 1.2rem;
-		text-align: center;
-		min-height: 4.5rem;
+	.shelf-meta {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-top: 1rem;
 	}
 
 	.shelf-kind {
-		margin: 0;
 		color: var(--hot);
-		font-family: "EB Garamond", "Noto Serif SC", serif;
-		font-size: 0.78rem;
-		font-style: italic;
-		letter-spacing: 0.14em;
+		font-size: 0.625rem;
+		letter-spacing: 0.18em;
 		text-transform: uppercase;
 	}
 
+	.shelf-number {
+		color: var(--site-muted);
+		font-family: "EB Garamond", "Noto Serif SC", serif;
+		font-size: 0.8rem;
+		font-style: italic;
+	}
+
 	.shelf-title {
+		display: block;
 		margin: 0.4rem 0 0;
 		font-family: "EB Garamond", "Noto Serif SC", serif;
-		font-size: 1.15rem;
-		line-height: 1.3;
+		font-size: 1.05rem;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+		transition: color 0.2s ease;
 	}
 
 	.shelf-sub {
-		margin: 0.25rem 0 0;
-		color: #777;
-		font-size: 0.92rem;
+		display: block;
+		margin: 0.4rem 0 0;
+		color: var(--site-muted);
+		font-size: 0.75rem;
+		line-height: 1.6;
+		overflow-wrap: anywhere;
 	}
 
-	:global(.dark) .shelf-sub {
-		color: #a1a1aa;
+	@keyframes record-turn {
+		to { transform: rotate(360deg); }
 	}
 
 	@keyframes mast-in {
@@ -551,46 +558,10 @@ const typeStamp = {
 		to { transform: translate(3%, -1%) rotate(1deg) scale(1.07); }
 	}
 
-	@keyframes cover-bob {
-		0%,
-		100% {
-			transform:
-				translateX(calc(-50% + (var(--i) - 1.5) * var(--spread)))
-				rotate(var(--tilt))
-				translateY(0)
-				scale(1);
-		}
-		50% {
-			transform:
-				translateX(calc(-50% + (var(--i) - 1.5) * var(--spread)))
-				rotate(calc(var(--tilt) + 1.1deg))
-				translateY(-0.42rem)
-				scale(1);
-		}
-	}
-
-	@media (max-width: 768px) {
+	@media (max-width: 640px) {
 		.shelf {
-			height: 13.5rem;
-		}
-
-		.cover {
-			--spread: 2.85rem;
-			width: 6.35rem;
-		}
-
-		.shelf:hover .cover,
-		.shelf:focus-within .cover {
-			--spread: 3.35rem;
-		}
-
-		.cover:hover,
-		.cover:focus-visible {
-			transform:
-				translateX(calc(-50% + (var(--i) - 1.5) * var(--spread)))
-				rotate(-1deg)
-				translateY(-0.85rem)
-				scale(1.14);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 2rem 1rem;
 		}
 	}
 
@@ -598,15 +569,19 @@ const typeStamp = {
 		.masthead::before,
 		.feature,
 		.note-mag,
-		.studio,
-		.cover {
+		.shelf-record::before {
 			animation: none;
 		}
 
-		.cover {
-			transform:
-				translateX(calc(-50% + (var(--i) - 1.5) * var(--spread)))
-				rotate(var(--tilt));
+		.cover::before,
+		.cover-art,
+		.shelf-record,
+		.shelf-title {
+			transition: none;
+		}
+
+		.shelf-item[data-kind] {
+			--art-active: var(--art-rest);
 		}
 	}
 </style>
