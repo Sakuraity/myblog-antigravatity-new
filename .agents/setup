@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+TIMEFORMAT='[setup] Step completed in %3R seconds'
+
+# Orbs already provide Node and npm; this repository has no toolchain version pin.
+printf '[setup] Node %s, npm %s\n' "$(node --version)" "$(npm --version)"
+
+# Even a warm npm ci replaces all 533 packages (~10 seconds). Reuse the snapshot
+# only when the manifests, setup, toolchain, and installed direct dependencies match.
+fingerprint=$(
+  {
+    sha256sum package.json package-lock.json .agents/setup
+    node --version
+    npm --version
+    node -p 'process.platform + "/" + process.arch'
+  } | sha256sum | cut -d ' ' -f 1
+)
+stamp=node_modules/.amp-setup-fingerprint
+printf '[setup] Checking npm dependencies\n'
+if [[ -f "$stamp" && "$(cat "$stamp")" == "$fingerprint" ]] &&
+  npm ls --depth=0 --include=dev --offline >/dev/null 2>&1; then
+  printf '[setup] Reusing installed npm dependencies\n'
+else
+  # Invalidate first so an interrupted install cannot leave a valid cache marker.
+  rm -f -- "$stamp"
+  time npm ci --include=dev --prefer-offline --no-audit --no-fund
+  printf '%s\n' "$fingerprint" > "$stamp"
+fi
+
+# Jike fetching uses headless Chromium. Playwright skips existing browser builds;
+# the orb's preinstalled Chrome supplies the required system libraries.
+printf '[setup] Preparing Playwright headless Chromium\n'
+time ./node_modules/.bin/playwright install --only-shell chromium
+
+printf '[setup] Generating Astro types\n'
+time ./node_modules/.bin/astro sync
+
+# Build/dev work without .env. AI keys and production Cloudflare KV bindings are
+# optional integrations, not snapshot prerequisites. Never persist credentials here.
+printf '[setup] Ready. Start the dev server with: amp orb services ensure\n'

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# No per-thread authentication or repair is needed. Dependencies live in the
+# snapshot; the dev server is supervised through .amp/services.yaml, not this hook.
