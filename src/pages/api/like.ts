@@ -6,6 +6,12 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 
+function withoutStorage(devCount: number) {
+    return import.meta.env.DEV
+        ? Response.json({ success: true, count: devCount, message: 'Local mode' })
+        : Response.json({ error: 'Like storage unavailable' }, { status: 503 });
+}
+
 // GET: 获取某篇文章的点赞数
 export const GET: APIRoute = async ({ request, locals }) => {
     try {
@@ -23,10 +29,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
         const BLOG_LIKES = runtime?.env?.BLOG_LIKES;
 
         if (!BLOG_LIKES) {
-            // 开发环境返回 0
-            return new Response(JSON.stringify({ count: 0 }), {
-                status: 200, headers: { 'Content-Type': 'application/json' }
-            });
+            return withoutStorage(0);
         }
 
         const key = `post_likes:${id}`;
@@ -37,10 +40,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
             { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
     } catch (error) {
-        return new Response(
-            JSON.stringify({ count: 0 }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } }
-        );
+        return Response.json({ error: 'Like storage unavailable' }, { status: 503 });
     }
 };
 
@@ -61,10 +61,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         const BLOG_LIKES = runtime?.env?.BLOG_LIKES;
 
         if (!BLOG_LIKES) {
-            return new Response(
-                JSON.stringify({ success: true, count: 1, message: 'Local mode' }),
-                { status: 200, headers: { 'Content-Type': 'application/json' } }
-            );
+            return withoutStorage(1);
         }
 
         const key = `post_likes:${id}`;
@@ -103,10 +100,7 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
         const BLOG_LIKES = runtime?.env?.BLOG_LIKES;
 
         if (!BLOG_LIKES) {
-            return new Response(
-                JSON.stringify({ success: true, count: 0, message: 'Local mode' }),
-                { status: 200, headers: { 'Content-Type': 'application/json' } }
-            );
+            return withoutStorage(0);
         }
 
         const key = `post_likes:${id}`;

@@ -48,6 +48,7 @@ const cfWorkerUrl = import.meta.env.PUBLIC_CF_WORKER_URL || '';
     </button>
     <!-- 点赞数显示 -->
     <span class="like-count text-xs font-medium text-text-muted-light dark:text-text-muted-dark tabular-nums"></span>
+    <span class="like-status empty:hidden text-sm text-text-muted-light dark:text-text-muted-dark" role="status"></span>
 </div>
 
 <script>
@@ -61,14 +62,14 @@ const cfWorkerUrl = import.meta.env.PUBLIC_CF_WORKER_URL || '';
             const emptyIcon = button.querySelector('.like-icon-empty') as HTMLElement;
             const filledIcon = button.querySelector('.like-icon-filled') as HTMLElement;
             const countDisplay = button.parentElement?.querySelector('.like-count') as HTMLElement;
+            const status = button.parentElement!.querySelector('.like-status')!;
             
             // 内部状态跟踪
             let currentCount = 0;
-            let isLiked = localStorage.getItem(storageKey) === 'true';
             let isProcessing = false; // 防止快速点击的锁
-            let latestRequestId = 0;  // 用于忽略过时的响应
+            let hasClicked = false;
             
-            updateUI(isLiked);
+            updateUI(localStorage.getItem(storageKey) === 'true');
             fetchCount();
             
             async function fetchCount() {
@@ -80,7 +81,7 @@ const cfWorkerUrl = import.meta.env.PUBLIC_CF_WORKER_URL || '';
                     
                     const res = await fetch(fetchUrl);
                     const data = await res.json();
-                    if (data && typeof data.count === 'number') {
+                    if (res.ok && !hasClicked && typeof data?.count === 'number') {
                         currentCount = data.count;
                         updateCountUI(currentCount);
                     }
@@ -96,6 +97,7 @@ const cfWorkerUrl = import.meta.env.PUBLIC_CF_WORKER_URL || '';
             }
 
             function updateUI(liked: boolean) {
+                button.setAttribute('aria-pressed', String(liked));
                 if (liked) {
                     emptyIcon.classList.add('hidden');
                     filledIcon.classList.remove('hidden');
@@ -127,78 +129,35 @@ const cfWorkerUrl = import.meta.env.PUBLIC_CF_WORKER_URL || '';
                 }
                 isProcessing = true;
                 
-                // 为本次请求分配唯一 ID
-                latestRequestId += 1;
-                const thisRequestId = latestRequestId;
-                
+                hasClicked = true;
+                status.textContent = '';
                 const wasLiked = localStorage.getItem(storageKey) === 'true';
                 const cfUrl = (button as HTMLElement).dataset.cfUrl;
                 const apiUrl = cfUrl 
                     ? `${cfUrl.replace(/\/$/, '')}/like/${id}`
                     : '/api/like';
                 
-                if (wasLiked) {
-                    // 取消点赞
-                    localStorage.removeItem(storageKey);
-                    updateUI(false);
-                    // 乐观更新：前端计数减一
-                    currentCount = Math.max(0, currentCount - 1);
+                const method = wasLiked ? 'DELETE' : 'POST';
+                updateUI(!wasLiked);
+                updateCountUI(Math.max(0, currentCount + (wasLiked ? -1 : 1)));
+                if (!wasLiked) animateLike();
+                try {
+                    const res = await fetch(apiUrl, cfUrl ? { method } : {
+                        method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, type }),
+                    });
+                    if (!res.ok) throw new Error('Like request failed');
+                    const data = await res.json();
+                    if (data?.success === false || !Number.isSafeInteger(data?.count) || data.count < 0) throw new Error('Invalid like response');
+                    if (wasLiked) localStorage.removeItem(storageKey);
+                    else localStorage.setItem(storageKey, 'true');
+                    currentCount = data.count;
+                } catch {
+                    updateUI(wasLiked);
+                    status.textContent = '未能保存，请重试。';
+                } finally {
                     updateCountUI(currentCount);
-                    
-                    // 调用 DELETE API 同步后端
-                    try {
-                        const fetchOptions: RequestInit = cfUrl 
-                            ? { method: 'DELETE' } 
-                            : { 
-                                method: 'DELETE', 
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ id, type })
-                            };
-                        
-                        const res = await fetch(apiUrl, fetchOptions);
-                        const data = await res.json();
-                        // 只处理最新请求的响应
-                        if (thisRequestId === latestRequestId && data && typeof data.count === 'number') {
-                            currentCount = data.count;
-                            updateCountUI(currentCount);
-                        }
-                    } catch (err) {
-                        console.debug('Unlike API call failed:', err);
-                    }
-                } else {
-                    // 点赞
-                    localStorage.setItem(storageKey, 'true');
-                    updateUI(true);
-                    animateLike();
-                    
-                    // 乐观更新：前端计数加一
-                    currentCount += 1;
-                    updateCountUI(currentCount);
-                    
-                    // 调用 POST API 同步后端
-                    try {
-                        const fetchOptions: RequestInit = cfUrl 
-                            ? { method: 'POST' } 
-                            : { 
-                                method: 'POST', 
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ id, type })
-                            };
-
-                        const res = await fetch(apiUrl, fetchOptions);
-                        const data = await res.json();
-                        // 只处理最新请求的响应
-                        if (thisRequestId === latestRequestId && data && typeof data.count === 'number') {
-                            currentCount = data.count;
-                            updateCountUI(currentCount);
-                        }
-                    } catch (err) {
-                        console.debug('Like API call failed:', err);
-                    }
+                    isProcessing = false;
                 }
-                
-                // 解锁，允许下一次点击
-                isProcessing = false;
             });
         });
     }
