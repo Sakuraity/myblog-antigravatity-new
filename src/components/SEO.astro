@@ -7,7 +7,7 @@ interface Props {
 	image?: string;
 }
 
-const { title, description, image = "/favicon.svg" } = Astro.props;
+const { title, description, image = "/images/share-cover.jpg" } = Astro.props;
 const metaDescription = description ?? SITE.description;
 const siteUrl = Astro.site ? Astro.site.origin : SITE.url;
 const canonicalURL = new URL(Astro.url.pathname, siteUrl);
