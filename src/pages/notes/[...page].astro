@@ -20,37 +20,48 @@ export async function getStaticPaths() {
     });
     return Array.from({ length: total }, (_, i) => ({
         params: { page: i ? String(i + 1) : undefined },
-        props: { notes: all.slice(i * size, (i + 1) * size), current: i + 1, total, months: [...archive] },
+        props: { notes: all.slice(i * size, (i + 1) * size), current: i + 1, total, months: [...archive], noteCount: all.length },
     }));
 }
 
-const { notes, current, total, months } = Astro.props;
+const { notes, current, total, months, noteCount } = Astro.props;
+const monthFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', timeZone: 'Asia/Shanghai' });
 const notesWithContent = await Promise.all(
     notes.map(async (note) => {
         const { Content } = await note.render();
-        return { note, Content };
+        return { note, Content, month: monthFormat.format(note.data.date) };
     })
 );
 ---
 
 <Layout title={`${current === 1 ? 'Notes' : `Notes · 第 ${current} 页`} | Kangyuan's Blog`} description="零散的笔记、灵感与随手记录。">
-    <div class="max-w-2xl mx-auto py-12">
-        <header class="text-center mb-16">
+    <div class="max-w-2xl mx-auto py-6 sm:py-12">
+        <header class="text-center mb-12">
             <h1 class="font-serif text-4xl font-bold mb-4">Notes</h1>
-            <p class="text-xl text-text-muted-light dark:text-text-muted-dark italic font-serif">
+            <p class="text-xl text-balance text-text-muted-light dark:text-text-muted-dark italic font-serif">
                 一些临时的想法和闪念记录。
             </p>
         </header>
-        {months.length > 0 && <details class="mb-8 text-sm border-y border-black/10 dark:border-white/10 py-3" data-pagefind-ignore>
-            <summary class="cursor-pointer">按月份浏览</summary>
-            <nav aria-label="月份归档" class="mt-3 flex flex-wrap gap-x-5 gap-y-3">
-                {months.map(([label, href]) => <a class="hover:underline" href={href}>{label}</a>)}
+        {months.length > 0 && <details class="notes-archive" data-pagefind-ignore>
+            <summary>
+                <span>按月份浏览</span>
+                <span class="archive-count">{noteCount} 条记录</span>
+                <svg class="archive-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </summary>
+            <nav aria-label="月份归档">
+                {months.map(([label, href]) => <a href={href}>{label}</a>)}
             </nav>
         </details>}
         
         <!-- Timeline -->
         <div class="relative">
-            {notesWithContent.map(({ note, Content }) => (
+            {notesWithContent.map(({ note, Content, month }, index) => (
+                <>
+                {(index === 0 || notesWithContent[index - 1].month !== month) && (
+                    <h2 class="month-heading font-serif">{month}</h2>
+                )}
                 <NoteCard 
                     slug={note.slug}
                     date={note.data.date}
@@ -62,11 +73,12 @@ const notesWithContent = await Promise.all(
                 >
                     <Content />
                 </NoteCard>
+                </>
             ))}
         </div>
-        {total > 1 && <nav aria-label="笔记分页" data-pagefind-ignore class="mt-8 grid grid-cols-3 items-center border-t border-black/10 dark:border-white/10 pt-5 text-sm">
+        {total > 1 && <nav aria-label="笔记分页" data-pagefind-ignore class="notes-pagination mt-10 grid grid-cols-3 items-center border-t border-black/10 dark:border-white/10 pt-5 text-sm">
             <span>{current > 1 && <a rel="prev" href={pageUrl(current - 1)}>← 上一页</a>}</span>
-            <span class="text-center">{current} / {total}</span>
+            <span class="text-center text-xs text-text-muted-light dark:text-text-muted-dark tabular-nums">第 {current} / {total} 页</span>
             <span class="text-right">{current < total && <a rel="next" href={pageUrl(current + 1)}>下一页 →</a>}</span>
         </nav>}
         
@@ -79,3 +91,97 @@ const notesWithContent = await Promise.all(
     </div>
 
 </Layout>
+
+<style>
+    .notes-archive {
+        margin-bottom: 2rem;
+        border-block: 1px solid var(--site-rule);
+        font-size: 0.8125rem;
+    }
+
+    .notes-archive summary {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 52px;
+        padding-block: 0.75rem;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .notes-archive summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .archive-count {
+        margin-left: auto;
+        color: var(--site-muted);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .archive-chevron {
+        flex-shrink: 0;
+        color: var(--site-muted);
+    }
+
+    .notes-archive[open] .archive-chevron {
+        transform: rotate(180deg);
+    }
+
+    .notes-archive nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0 1.5rem;
+        padding-bottom: 1rem;
+        border-top: 1px solid var(--site-rule);
+    }
+
+    .notes-archive nav a,
+    .notes-pagination a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--site-muted);
+        text-underline-offset: 4px;
+    }
+
+    .notes-archive summary:hover,
+    .notes-archive a:hover,
+    .notes-pagination a:hover {
+        color: var(--site-accent);
+    }
+
+    .notes-archive a:hover,
+    .notes-pagination a:hover {
+        text-decoration: underline;
+    }
+
+    .notes-archive :is(summary, a):focus-visible,
+    .notes-pagination a:focus-visible {
+        outline: 2px solid var(--site-accent);
+        outline-offset: 4px;
+    }
+
+    .month-heading {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-block: 1rem 1.5rem;
+        font-size: 1.125rem;
+        color: var(--site-muted);
+    }
+
+    .month-heading::after {
+        content: '';
+        height: 1px;
+        flex: 1;
+        background: var(--site-rule);
+    }
+
+    @media (max-width: 540px) {
+        .notes-archive nav {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+</style>

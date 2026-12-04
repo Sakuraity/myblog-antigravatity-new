@@ -12,27 +12,31 @@ const types = ['all', 'music', 'video', 'book'] as const;
 ---
 
 <Layout title="Library | Kangyuan's Blog" description="音乐、视频、图书，我正在消费的内容。">
-    <div class="max-w-5xl mx-auto py-12">
+    <div class="max-w-5xl mx-auto py-6 sm:py-12">
         <header class="text-center mb-12">
             <h1 class="font-serif text-4xl font-bold mb-4">Library</h1>
-            <p class="text-xl text-text-muted-light dark:text-text-muted-dark italic font-serif">
+            <p class="text-xl text-balance text-text-muted-light dark:text-text-muted-dark italic font-serif">
                 音乐、视频、图书，我正在消费的内容。
             </p>
         </header>
         
         <!-- Filter Tabs -->
-        <div class="flex justify-center gap-6 mb-10 border-b border-black/10 dark:border-white/10" id="filter-tabs" role="group" aria-label="收藏分类">
-            {types.map(type => (
-                <button 
-                    type="button"
-                    data-filter={type}
-                    aria-pressed={type === 'all'}
-                    aria-controls="library-grid"
-                    class="filter-tab px-1 py-3 text-xs font-medium uppercase tracking-widest transition-colors"
-                >
-                    {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
-                </button>
-            ))}
+        <div class="library-toolbar" data-pagefind-ignore>
+            <div id="filter-tabs" role="group" aria-label="收藏分类">
+                {types.map(type => (
+                    <button
+                        type="button"
+                        data-filter={type}
+                        aria-pressed={type === 'all'}
+                        aria-controls="library-grid"
+                        class="filter-tab"
+                    >
+                        {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
+                        <span class="filter-count">{type === 'all' ? allItems.length : allItems.filter(item => item.data.type === type).length}</span>
+                    </button>
+                ))}
+            </div>
+            <p id="library-count" role="status" aria-atomic="true">{allItems.length} 项收藏</p>
         </div>
         
         <!-- Items Grid -->
@@ -68,13 +72,47 @@ const types = ['all', 'music', 'video', 'book'] as const;
 </Layout>
 
 <style>
+    .library-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 1.5rem;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--site-rule);
+    }
+
+    #filter-tabs {
+        display: flex;
+        gap: 1.75rem;
+    }
+
     .filter-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0.75rem 0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
         color: var(--site-muted);
         border-bottom: 2px solid transparent;
         margin-bottom: -1px;
     }
 
-    .filter-tab:hover,
+    .filter-count {
+        font-size: 0.6875rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .filter-tab:hover {
+        color: var(--site-ink);
+    }
+
     .filter-tab[aria-pressed='true'] {
         color: var(--site-accent);
         border-bottom-color: var(--site-accent);
@@ -83,6 +121,30 @@ const types = ['all', 'music', 'video', 'book'] as const;
     .filter-tab:focus-visible {
         outline: 2px solid var(--site-accent);
         outline-offset: 4px;
+    }
+
+    #library-count {
+        padding-block: 0.75rem;
+        color: var(--site-muted);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 540px) {
+        .library-toolbar {
+            display: block;
+            border-bottom: 0;
+        }
+
+        #filter-tabs {
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--site-rule);
+        }
+
+        #library-count {
+            padding-bottom: 0;
+        }
     }
 </style>
 
@@ -94,7 +156,8 @@ const types = ['all', 'music', 'video', 'book'] as const;
         tabsContainer.dataset.initialized = 'true';
         
         const tabs = tabsContainer.querySelectorAll('button');
-        const items = document.querySelectorAll('#library-grid > div');
+        const items = document.querySelectorAll<HTMLElement>('#library-grid > div');
+        const count = document.getElementById('library-count');
         
         tabs.forEach(tab => {
             tab.addEventListener('click', () => {
@@ -106,14 +169,13 @@ const types = ['all', 'music', 'video', 'book'] as const;
                 });
                 
                 // Filter items
+                let visibleCount = 0;
                 items.forEach(item => {
                     const type = item.getAttribute('data-type');
-                    if (filter === 'all' || type === filter) {
-                        (item as HTMLElement).style.display = 'block';
-                    } else {
-                        (item as HTMLElement).style.display = 'none';
-                    }
+                    item.hidden = filter !== 'all' && type !== filter;
+                    if (!item.hidden) visibleCount++;
                 });
+                if (count) count.textContent = `${visibleCount} 项收藏`;
             });
         });
     }

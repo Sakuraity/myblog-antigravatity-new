@@ -88,51 +88,54 @@ const videoThumbnail = getVideoThumbnail();
     </div>
     
     <div class="pt-4 flex flex-col flex-grow">
-        <p class="mb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-primary">{typeLabels[type]}</p>
-        <h3 class="text-xl leading-snug font-serif font-medium mb-2 text-text-light dark:text-text-dark">
+        <h2 class="text-xl leading-snug font-serif font-medium mb-2 text-balance text-text-light dark:text-text-dark">
             {title}
-        </h3>
+        </h2>
         
         {/* Music: Artist */}
         {type === 'music' && artist && (
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-2">{artist}</p>
+            <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-3">{artist}</p>
         )}
         
-        {/* Book: Author & Status */}
-        {type === 'book' && (
-            <div class="flex flex-wrap items-center gap-2 mb-2">
-                {author && <p class="text-sm text-text-muted-light dark:text-text-muted-dark">{author}</p>}
-                {status && (
-                    <span class="text-[10px] px-1.5 py-0.5 border border-primary/20 rounded-sm text-primary">
+        {type === 'book' && author && (
+            <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-3">{author}</p>
+        )}
+
+        {/* Keep reading status and rating together, separate from the author. */}
+        {((type === 'book' && status) || rating) && (
+            <div class="flex flex-wrap items-center gap-4 mb-3">
+                {type === 'book' && status && (
+                    <span class:list={['reading-status', { 'is-reading': status === 'reading' }]}>
                         {statusLabels[status]}
                     </span>
                 )}
-            </div>
-        )}
-        
-        {/* Rating */}
-        {rating && (
-            <div class="flex items-center gap-1 mb-2" role="img" aria-label={`${rating} / 5 星`}>
-                {Array.from({ length: 5 }).map((_, i) => (
-                    <span aria-hidden="true" class={`text-xs ${i < rating ? 'text-primary' : 'text-primary/20'}`}>★</span>
-                ))}
+                {rating && (
+                    <div class="flex items-center gap-1" role="img" aria-label={`${rating} / 5 星`}>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                            <svg aria-hidden="true" viewBox="0 0 20 20" class:list={['w-3 h-3 text-primary', i < rating ? 'fill-current' : 'fill-none']} stroke="currentColor" stroke-width="1">
+                                <path d="m10 2 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L2.2 7.7l5.4-.8Z" />
+                            </svg>
+                        ))}
+                    </div>
+                )}
             </div>
         )}
         
         {/* Comment */}
         {comment && (
             <p class="text-sm leading-relaxed text-text-muted-light dark:text-text-muted-dark line-clamp-2 mb-4">
-                "{comment}"
+                {comment}
             </p>
         )}
         
-        {/* Date */}
-        <time datetime={date.toISOString()} class="text-xs text-text-muted-light dark:text-text-muted-dark mt-auto">
-            {date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' })}
-        </time>
-        
-        {/* Links */}
-        <div class="flex items-center gap-3 mt-3">
+        <footer class="card-footer mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-text-muted-light dark:text-text-muted-dark">
+                <span class="text-[10px] uppercase tracking-[0.12em]">{typeLabels[type]}</span>
+                <time datetime={date.toISOString()} class="tabular-nums">
+                    {date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' })}
+                </time>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3">
             {spotifyUrl && (
                 <a href={spotifyUrl} target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-primary hover:underline underline-offset-4">
                     Spotify →
@@ -150,9 +153,36 @@ const videoThumbnail = getVideoThumbnail();
             )}
             {link && (
                 <a href={link} target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-primary hover:underline underline-offset-4">
-                    Link →
+                    查看条目 →
                 </a>
             )}
-        </div>
+            </div>
+        </footer>
     </div>
 </article>
+
+<style>
+    .reading-status {
+        color: var(--site-muted);
+        font-size: 0.6875rem;
+        line-height: 1.5;
+    }
+
+    .reading-status.is-reading {
+        padding: 0.125rem 0.5rem;
+        background: var(--site-wash);
+        color: var(--site-accent);
+    }
+
+    .card-footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 0.75rem;
+    }
+
+    .card-footer a:focus-visible {
+        outline: 2px solid var(--site-accent);
+        outline-offset: 4px;
+    }
+</style>

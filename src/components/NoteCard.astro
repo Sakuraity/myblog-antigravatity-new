@@ -23,22 +23,22 @@ const formattedDate = formatNoteDate(date, 'short');
 const formattedTime = formatNoteTime(date);
 ---
 
-<article id={slug} class="note-card scroll-mt-20 relative pl-6 pb-8 border-l-2 border-gray-200 dark:border-gray-700 last:pb-0">
+<article id={slug} class="note-card scroll-mt-20 relative pl-6 pb-10 last:pb-0">
     <!-- Timeline dot -->
-    <div class="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-primary"></div>
+    <div class="timeline-dot" aria-hidden="true"></div>
     
     <div class="group">
         <!-- Date & Time -->
-        <div class="flex items-center gap-3 mb-2">
-            <time class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark">
+        <div class="note-meta flex flex-wrap items-baseline gap-x-4 gap-y-2 mb-3">
+            <time datetime={date.toISOString()} class="text-xs font-medium text-text-muted-light dark:text-text-muted-dark tabular-nums">
                 {formattedDate}
-                <span class="text-xs opacity-60 ml-1">{formattedTime}</span>
+                <span class="ml-2">{formattedTime}</span>
             </time>
             
             {tags && tags.length > 0 && (
-                <div class="flex gap-1.5">
+                <div class="flex flex-wrap gap-x-3 gap-y-1">
                     {tags.map(tag => (
-                        <span class="text-xs px-2 py-0.5 bg-gray-100 dark:bg-white/10 rounded-full text-text-muted-light dark:text-text-muted-dark">
+                        <span class="text-xs text-text-muted-light dark:text-text-muted-dark">
                             #{tag}
                         </span>
                     ))}
@@ -230,19 +230,60 @@ const formattedTime = formatNoteTime(date);
     /* Adjust scroll position offset for sticky header */
     .note-card {
         scroll-margin-top: 5rem;
+        border-left: 1px solid var(--site-rule);
         transition: opacity 0.4s ease; /* Ensure opacity transition is smooth */
     }
 
+    .timeline-dot {
+        position: absolute;
+        left: -4.5px;
+        top: 0.25rem;
+        width: 8px;
+        height: 8px;
+        border: 1px solid var(--site-accent);
+        border-radius: 50%;
+        background: var(--site-paper);
+    }
+
+    .note-card:target .timeline-dot {
+        background: var(--site-accent);
+    }
+
+    .note-card:target .note-meta time {
+        color: var(--site-accent);
+    }
+
     .note-body {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 0.75rem 1.35rem;
+        display: block;
     }
 
     .note-copy {
-        flex: 1 1 auto;
         min-width: 0;
+    }
+
+    .note-card .jike-original {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        font-size: 0.75rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-decoration: underline;
+        text-decoration-color: var(--site-rule);
+        text-underline-offset: 4px;
+    }
+
+    .note-card .jike-original:hover {
+        text-decoration-color: currentColor;
+    }
+
+    .note-card .jike-original:focus-visible {
+        outline: 2px solid var(--site-accent);
+        outline-offset: 4px;
     }
 
     /* Blank lines stay separate paragraphs; single newlines are <br>. */
