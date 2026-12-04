@@ -354,4 +354,60 @@ const formattedTime = formatNoteTime(date);
     .note-card .prose img:hover {
         transform: scale(1.02);
     }
+
+    .note-card .prose .note-gallery {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+        max-width: 30rem;
+        margin: 1.25rem 0 0.5rem;
+    }
+
+    .note-card .prose .note-gallery:is([data-count="2"], [data-count="4"]) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 24rem;
+    }
+
+    .note-gallery > a {
+        display: block;
+        overflow: hidden;
+        aspect-ratio: 1;
+        border-radius: 0.5rem;
+        background: var(--site-surface);
+        cursor: zoom-in;
+    }
+
+    .note-card .prose .note-gallery img {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+        border-radius: 0;
+        object-fit: cover;
+    }
+
+    .note-gallery > a:focus-visible {
+        outline: 2px solid var(--site-accent);
+        outline-offset: 3px;
+    }
+
+    .note-card .prose .note-gallery figcaption {
+        grid-column: 1 / -1;
+        margin: 0.25rem 0 0;
+        color: var(--site-muted);
+        font-size: 0.75rem;
+        font-style: normal;
+        line-height: 1.5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .note-card .prose img {
+            transition: none;
+        }
+
+        .note-card .prose img:hover {
+            transform: none;
+        }
+    }
 </style>

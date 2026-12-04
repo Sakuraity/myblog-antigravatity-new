@@ -107,14 +107,60 @@ export function remarkStripJikeOriginal() {
 
 /**
  * Jike treats every newline as a line break. Only notes get this; blog posts
- * keep CommonMark soft wrapping. Blank lines stay separate paragraphs.
+ * keep CommonMark soft wrapping. Blank lines stay separate paragraphs;
+ * consecutive image-only paragraphs become a gallery without moving text.
  */
 export function remarkPreserveNoteBreaks() {
   return (tree, file) => {
     const filePath = decodeURIComponent(String(file?.path || file?.history?.[0] || ''));
     if (!filePath.includes('/content/notes/')) return;
     splitNewlines(tree);
+    groupNoteImages(tree);
   };
+}
+
+function groupNoteImages(node) {
+  if (!Array.isArray(node.children)) return;
+  const isImageParagraph = (child) => child.type === 'paragraph'
+    && child.children.some((part) => part.type === 'image')
+    && child.children.every((part) => part.type === 'image' || part.type === 'break'
+      || (part.type === 'text' && !part.value.trim()));
+
+  const children = [];
+  for (let i = 0; i < node.children.length; i++) {
+    const child = node.children[i];
+    if (!isImageParagraph(child)) {
+      groupNoteImages(child);
+      children.push(child);
+      continue;
+    }
+    const images = child.children.filter((part) => part.type === 'image');
+    while (isImageParagraph(node.children[i + 1] ?? {})) {
+      images.push(...node.children[++i].children.filter((part) => part.type === 'image'));
+    }
+    if (images.length === 1) {
+      children.push(child);
+      continue;
+    }
+    children.push({
+      type: 'paragraph',
+      data: { hName: 'figure', hProperties: { className: ['note-gallery'], 'data-count': images.length } },
+      children: [
+        ...images.map((image, index) => ({
+          type: 'link',
+          url: image.url,
+          data: { hProperties: { 'aria-label': `查看第 ${index + 1} 张图片，共 ${images.length} 张` } },
+          children: [image],
+        })),
+        {
+          type: 'emphasis',
+          data: { hName: 'figcaption' },
+          children: [{ type: 'text', value: `${images.length} 张图片 · 点击放大` }],
+        },
+      ],
+    });
+  }
+  node.children = children;
 }
 
 function splitNewlines(node) {
