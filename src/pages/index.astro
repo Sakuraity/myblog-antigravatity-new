@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import JikeOriginalLink from '../components/JikeOriginalLink.astro';
+import AmpUsage from '../components/AmpUsage.astro';
 import { getCollection } from 'astro:content';
 import { clampNotePreview, formatNoteDate, noteImageSrcs, notePlainText, resolveJikeOriginalUrl } from '../lib/jike-note.mjs';
 
@@ -147,6 +148,8 @@ const typeStamp = {
 				})}
 			</div>
 		</section>
+
+		<AmpUsage />
 	</div>
 </Layout>
 

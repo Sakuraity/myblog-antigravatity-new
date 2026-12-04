@@ -1,0 +1,139 @@
+---
+import usage from '../data/amp-usage.json';
+
+const total = usage.daily.reduce((sum, day) => sum + day.tokens, 0);
+const millions = (tokens: number) => (tokens / 1_000_000).toFixed(1);
+const shortDate = (date: string) => date.slice(5).replace('-', '/');
+const firstDay = usage.daily[0];
+const lastDay = usage.daily[usage.daily.length - 1];
+const chartMax = Math.max(50_000_000, Math.ceil(Math.max(...usage.daily.map(day => day.tokens)) / 50_000_000) * 50_000_000);
+const models = [...usage.models].sort((a, b) => b.tokens - a.tokens);
+const displayedModels = [
+	...models.slice(0, 3),
+	...(models.length > 3 ? [{ name: '其他模型', tokens: models.slice(3).reduce((sum, model) => sum + model.tokens, 0) }] : []),
+];
+const updated = new Intl.DateTimeFormat('zh-CN', {
+	timeZone: usage.timezone, month: '2-digit', day: '2-digit',
+	hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+}).format(new Date(usage.updatedAt));
+---
+
+<section id="amp-usage" class="amp-usage mt-24 md:mt-32" aria-labelledby="amp-usage-title" data-pagefind-ignore>
+	<header class="usage-heading">
+		<h2 id="amp-usage-title">与 AI 共创</h2>
+		<span class="usage-source">With Amp</span>
+	</header>
+	<p class="usage-intro">写作、构建与探索中的一点记录。</p>
+
+	<div class="usage-body">
+		<div class="usage-total">
+			<p class="period">{shortDate(firstDay.date)} — {shortDate(lastDay.date)} <span>· 近 {usage.daily.length} 日</span></p>
+			<p class="total">
+				<span aria-hidden="true">{millions(total)}<span class="unit">M</span></span>
+				<span class="sr-only">{total.toLocaleString('zh-CN')} tokens</span>
+			</p>
+			<p class="total-caption">tokens <span>／ 含缓存</span></p>
+		</div>
+
+		<figure class="usage-chart">
+			<figcaption><span>每日用量</span><span>百万 tokens</span></figcaption>
+			<svg viewBox="0 0 350 150" aria-hidden="true">
+				{[0, 0.5, 1].map(fraction => (
+					<g>
+						<line x1="28" x2="350" y1={118 - fraction * 94} y2={118 - fraction * 94} class="chart-rule" />
+						<text x="20" y={121 - fraction * 94} text-anchor="end" class="axis-label">{chartMax * fraction / 1_000_000}</text>
+					</g>
+				))}
+				{usage.daily.map((day, index) => {
+					const x = 49 + index * 46;
+					const height = day.tokens / chartMax * 94;
+					return (
+						<g>
+							{day.tokens > 0 && <rect x={x - 10} y={118 - height} width="20" height={height} class:list={['day-bar', { 'last-day': index === usage.daily.length - 1 }]} />}
+							<text x={x} y={day.tokens > 0 ? 105 - height : 109} text-anchor="middle" class="value-label">{day.tokens > 0 ? millions(day.tokens) : '0'}</text>
+							<text x={x} y="140" text-anchor="middle" class="axis-label">{shortDate(day.date)}</text>
+						</g>
+					);
+				})}
+			</svg>
+			<div class="sr-only">
+				<table>
+					<caption>每日 tokens 用量（北京时间，含缓存；最后一天截至快照时间）</caption>
+					<thead><tr><th scope="col">日期</th><th scope="col">Tokens</th></tr></thead>
+					<tbody>{usage.daily.map(day => <tr><th scope="row">{day.date}</th><td>{day.tokens.toLocaleString('zh-CN')}</td></tr>)}</tbody>
+				</table>
+			</div>
+		</figure>
+	</div>
+
+	<div class="model-mix">
+		<h3>模型足迹 <span>按 tokens 占比</span></h3>
+		<dl>
+			{displayedModels.map(model => (
+				<div class="model">
+					<dt>{model.name}</dt>
+					<dd>{(total ? model.tokens / total * 100 : 0).toFixed(1)}<span>%</span></dd>
+				</div>
+			))}
+		</dl>
+	</div>
+
+	<footer class="usage-footnote">
+		<p>含输入、输出及缓存，不代表生成字数。</p>
+		<p>数据快照 · <time datetime={usage.updatedAt}>{updated}</time> 北京时间</p>
+	</footer>
+</section>
+
+<style>
+	.amp-usage {
+		color: var(--site-ink);
+		border-top: 1px solid var(--site-rule);
+		padding-top: 1rem;
+		scroll-margin-top: 6rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.usage-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+	.usage-heading h2 {
+		font-family: "EB Garamond", "Noto Serif SC", serif;
+		font-size: 1.5rem;
+		font-weight: 500;
+		color: var(--site-accent);
+	}
+	.usage-source { font-family: "EB Garamond", serif; font-style: italic; font-size: 1.25rem; color: var(--site-muted); }
+	.usage-intro { margin-top: .65rem; font-family: "Noto Serif SC", serif; font-size: .875rem; line-height: 1.8; color: var(--site-muted); }
+	.usage-body { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 2rem; padding-block: 2rem; }
+	.period { font-size: .75rem; color: var(--site-muted); }
+	.period span { margin-left: .35rem; }
+	.total { margin-top: .4rem; font-family: "EB Garamond", serif; font-size: clamp(4rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -.035em; color: var(--site-accent); }
+	.unit { margin-left: .12em; font-size: .52em; font-style: italic; letter-spacing: 0; }
+	.total-caption { margin-top: .6rem; font-size: .75rem; }
+	.total-caption span { color: var(--site-muted); }
+	.usage-chart { min-width: 0; }
+	.usage-chart figcaption { display: flex; justify-content: space-between; gap: 1rem; font-size: .6875rem; color: var(--site-muted); }
+	.usage-chart svg { display: block; width: 100%; margin-top: .5rem; overflow: visible; }
+	.chart-rule { stroke: var(--site-rule); stroke-width: 1; }
+	.axis-label { fill: var(--site-muted); font-size: 11px; }
+	.value-label { fill: var(--site-muted); font-size: 11px; paint-order: stroke fill; stroke: var(--site-paper); stroke-width: 3px; stroke-linejoin: round; }
+	.day-bar { fill: var(--site-accent); opacity: .75; }
+	.last-day { opacity: 1; }
+	.model-mix { border-top: 1px solid var(--site-rule); padding-block: 1rem 1.25rem; }
+	.model-mix h3 { font-size: .75rem; font-weight: 400; }
+	.model-mix h3 span { margin-left: .5rem; font-size: .6875rem; color: var(--site-muted); }
+	.model-mix dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: .9rem; }
+	.model + .model { border-left: 1px solid var(--site-rule); padding-left: 1.25rem; }
+	.model dt { color: var(--site-muted); font-size: .6875rem; overflow-wrap: anywhere; }
+	.model dd { margin-top: .3rem; font-family: "EB Garamond", serif; font-size: 1.75rem; line-height: 1.1; }
+	.model dd span { margin-left: .15em; font-size: .6em; color: var(--site-muted); }
+	.usage-footnote { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1.5rem; border-top: 1px solid var(--site-rule); padding-top: .75rem; color: var(--site-muted); font-size: .625rem; line-height: 1.8; }
+	.amp-usage ::selection { background: var(--site-accent); color: var(--site-paper); }
+
+	@media (max-width: 640px) {
+		.usage-body { grid-template-columns: 1fr; gap: 1.75rem; padding-block: 1.5rem; }
+		.total { font-size: 4.5rem; }
+		.usage-chart { max-width: 100%; }
+		.model-mix dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
+		.model + .model:nth-child(odd) { border-left: 0; padding-left: 0; }
+		.usage-footnote { flex-direction: column; font-size: .6875rem; }
+	}
+</style>

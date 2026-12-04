@@ -11,6 +11,8 @@
         "astro": "astro",
         "import:content": "node scripts/import_youmind.mjs",
         "import:paste": "node scripts/import_youmind.mjs --paste",
+        "amp:sync": "node scripts/sync-amp-usage.mjs",
+        "amp:test": "node --test scripts/sync-amp-usage.test.mjs",
         "jike:list": "node scripts/jike/list-synced.mjs",
         "jike:fetch": "node scripts/jike/fetch-public-posts.mjs",
         "jike:apply": "node scripts/jike/apply-sync.mjs",
