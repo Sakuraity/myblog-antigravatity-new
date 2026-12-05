@@ -42,19 +42,23 @@ const displayedModels = [
 		<figure class="usage-chart">
 			<figcaption><span>每日用量</span><span>百万 tokens</span></figcaption>
 			<svg viewBox="0 0 350 150" aria-hidden="true">
-				{[0, 0.5, 1].map(fraction => (
-					<g>
-						<line x1="28" x2="350" y1={118 - fraction * 94} y2={118 - fraction * 94} class="chart-rule" />
-						<text x="20" y={121 - fraction * 94} text-anchor="end" class="axis-label">{chartMax * fraction / 1_000_000}</text>
-					</g>
-				))}
+				<line x1="26" x2="350" y1="118" y2="118" class="ground" />
 				{usage.daily.map((day, index) => {
 					const x = 49 + index * 46;
 					const height = day.tokens / chartMax * 94;
+					const r = 3 + height * .05;
+					const top = 118 - height;
 					return (
-						<g>
-							{day.tokens > 0 && <rect x={x - 10} y={118 - height} width="20" height={height} class:list={['day-bar', { 'last-day': index === usage.daily.length - 1 }]} />}
-							<text x={x} y={day.tokens > 0 ? 105 - height : 109} text-anchor="middle" class="value-label">{day.tokens > 0 ? millions(day.tokens) : '0'}</text>
+						<g class:list={['day', { today: index === usage.daily.length - 1 }]} style={`--delay:${index * 80}ms`}>
+							{day.tokens > 0 ? (
+								<g class="tree">
+									<line x1={x} x2={x} y1="118" y2={top + r * 2} class="trunk" />
+									<circle cx={x} cy={top + r} r={r} class="crown" />
+								</g>
+							) : (
+								<circle cx={x} cy="118" r="1.6" class="seed" />
+							)}
+							{day.tokens > 0 && <text x={x} y={top - 6} text-anchor="middle" class="value-label">{millions(day.tokens)}</text>}
 							<text x={x} y="140" text-anchor="middle" class="axis-label">{shortDate(day.date)}</text>
 						</g>
 					);
@@ -115,11 +119,20 @@ const displayedModels = [
 	.usage-chart { min-width: 0; }
 	.usage-chart figcaption { display: flex; justify-content: space-between; gap: 1rem; font-size: .6875rem; color: var(--site-muted); }
 	.usage-chart svg { display: block; width: 100%; margin-top: .5rem; overflow: visible; }
-	.chart-rule { stroke: var(--site-rule); stroke-width: 1; }
 	.axis-label { fill: var(--site-muted); font-size: 11px; }
 	.value-label { fill: var(--site-muted); font-size: 11px; paint-order: stroke fill; stroke: var(--site-paper); stroke-width: 3px; stroke-linejoin: round; }
-	.day-bar { fill: var(--site-accent); opacity: .75; }
-	.last-day { opacity: 1; }
+	.ground { stroke: var(--site-ink); stroke-width: .8; opacity: .35; }
+	.trunk { stroke: var(--site-accent); stroke-width: 1.2; opacity: .55; }
+	.crown { fill: none; stroke: var(--site-accent); stroke-width: 1.2; }
+	.today .crown { fill: var(--site-accent); }
+	.today .trunk { opacity: 1; }
+	.today .value-label { fill: var(--site-accent); }
+	.seed { fill: var(--site-muted); opacity: .6; }
+	.tree { transform-box: fill-box; transform-origin: 50% 100%; }
+	.amp-usage.growing .tree { animation: grow .9s cubic-bezier(.2,.7,.2,1) var(--delay) backwards; }
+	@keyframes grow { from { transform: scaleY(0); opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) { .amp-usage .tree { animation: none !important; } }
+
 	.model-mix { border-top: 1px solid var(--site-rule); padding-block: 1rem 1.25rem; }
 	.model-mix h3 { font-size: .75rem; font-weight: 400; }
 	.model-mix h3 span { margin-left: .5rem; font-size: .6875rem; color: var(--site-muted); }
@@ -138,3 +151,16 @@ const displayedModels = [
 		.model + .model:nth-child(odd) { border-left: 0; padding-left: 0; }
 	}
 </style>
+
+<script>
+	document.addEventListener('astro:page-load', () => {
+		const section = document.querySelector('#amp-usage');
+		if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			observer.disconnect();
+			section.classList.add('growing');
+		}, { threshold: .35 });
+		observer.observe(section);
+	});
+</script>
