@@ -12,16 +12,20 @@ const displayedModels = [
 	...models.slice(0, 3),
 	...(models.length > 3 ? [{ name: '其他模型', tokens: models.slice(3).reduce((sum, model) => sum + model.tokens, 0) }] : []),
 ];
-const updated = new Intl.DateTimeFormat('zh-CN', {
-	timeZone: usage.timezone, month: '2-digit', day: '2-digit',
-	hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-}).format(new Date(usage.updatedAt));
 ---
 
 <section id="amp-usage" class="amp-usage mt-24 md:mt-32" aria-labelledby="amp-usage-title" data-pagefind-ignore>
 	<header class="usage-heading">
-		<h2 id="amp-usage-title">与 AI 共创</h2>
-		<span class="usage-source">With Amp</span>
+		<h2 id="amp-usage-title">
+			<svg class="amp-mark" viewBox="0 0 1902 827" fill="none" aria-hidden="true" focusable="false">
+				<g transform="matrix(1 0 -0.14054 1 55 0)" fill="currentColor">
+					<path fill-rule="evenodd" d="M514 10H600V610H514V520C460 578 384 610 300 610C134.3 610 0 475.7 0 310C0 144.3 134.3 10 300 10C384 10 460 42 514 100ZM514 310C514 191.8 418.2 96 300 96C181.8 96 86 191.8 86 310C86 428.2 181.8 524 300 524C418.2 524 514 428.2 514 310Z" />
+					<path d="M740 10H826V610H740ZM910 10H996V610H910ZM1080 10H1166V610H1080Z" />
+					<path fill-rule="evenodd" d="M1250 10H1336V100C1390 42 1474 10 1580 10C1745.7 10 1880 144.3 1880 310C1880 475.7 1745.7 610 1580 610C1474 610 1390 578 1336 520V817H1250ZM1794 310C1794 191.8 1698.2 96 1580 96C1461.8 96 1366 191.8 1366 310C1366 428.2 1461.8 524 1580 524C1698.2 524 1794 428.2 1794 310Z" />
+				</g>
+			</svg>
+			<span>With Ampcode</span>
+		</h2>
 	</header>
 	<p class="usage-intro">写作、构建与探索中的一点记录。</p>
 
@@ -32,7 +36,7 @@ const updated = new Intl.DateTimeFormat('zh-CN', {
 				<span aria-hidden="true">{millions(total)}<span class="unit">M</span></span>
 				<span class="sr-only">{total.toLocaleString('zh-CN')} tokens</span>
 			</p>
-			<p class="total-caption">tokens <span>／ 含缓存</span></p>
+			<p class="total-caption">tokens</p>
 		</div>
 
 		<figure class="usage-chart">
@@ -58,7 +62,7 @@ const updated = new Intl.DateTimeFormat('zh-CN', {
 			</svg>
 			<div class="sr-only">
 				<table>
-					<caption>每日 tokens 用量（北京时间，含缓存；最后一天截至快照时间）</caption>
+					<caption>每日 tokens 用量</caption>
 					<thead><tr><th scope="col">日期</th><th scope="col">Tokens</th></tr></thead>
 					<tbody>{usage.daily.map(day => <tr><th scope="row">{day.date}</th><td>{day.tokens.toLocaleString('zh-CN')}</td></tr>)}</tbody>
 				</table>
@@ -78,10 +82,7 @@ const updated = new Intl.DateTimeFormat('zh-CN', {
 		</dl>
 	</div>
 
-	<footer class="usage-footnote">
-		<p>含输入、输出及缓存，不代表生成字数。</p>
-		<p>数据快照 · <time datetime={usage.updatedAt}>{updated}</time> 北京时间</p>
-	</footer>
+	<time datetime={usage.updatedAt} hidden />
 </section>
 
 <style>
@@ -93,14 +94,17 @@ const updated = new Intl.DateTimeFormat('zh-CN', {
 		font-variant-numeric: tabular-nums;
 	}
 
-	.usage-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 	.usage-heading h2 {
-		font-family: "EB Garamond", "Noto Serif SC", serif;
+		display: flex;
+		align-items: center;
+		gap: .75rem;
+		font-family: "EB Garamond", serif;
 		font-size: 1.5rem;
 		font-weight: 500;
+		font-style: italic;
 		color: var(--site-accent);
 	}
-	.usage-source { font-family: "EB Garamond", serif; font-style: italic; font-size: 1.25rem; color: var(--site-muted); }
+	.amp-mark { display: block; width: 2.875rem; height: 1.25rem; flex-shrink: 0; }
 	.usage-intro { margin-top: .65rem; font-family: "Noto Serif SC", serif; font-size: .875rem; line-height: 1.8; color: var(--site-muted); }
 	.usage-body { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 2rem; padding-block: 2rem; }
 	.period { font-size: .75rem; color: var(--site-muted); }
@@ -108,7 +112,6 @@ const updated = new Intl.DateTimeFormat('zh-CN', {
 	.total { margin-top: .4rem; font-family: "EB Garamond", serif; font-size: clamp(4rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -.035em; color: var(--site-accent); }
 	.unit { margin-left: .12em; font-size: .52em; font-style: italic; letter-spacing: 0; }
 	.total-caption { margin-top: .6rem; font-size: .75rem; }
-	.total-caption span { color: var(--site-muted); }
 	.usage-chart { min-width: 0; }
 	.usage-chart figcaption { display: flex; justify-content: space-between; gap: 1rem; font-size: .6875rem; color: var(--site-muted); }
 	.usage-chart svg { display: block; width: 100%; margin-top: .5rem; overflow: visible; }
@@ -125,7 +128,6 @@ const updated = new Intl.DateTimeFormat('zh-CN', {
 	.model dt { color: var(--site-muted); font-size: .6875rem; overflow-wrap: anywhere; }
 	.model dd { margin-top: .3rem; font-family: "EB Garamond", serif; font-size: 1.75rem; line-height: 1.1; }
 	.model dd span { margin-left: .15em; font-size: .6em; color: var(--site-muted); }
-	.usage-footnote { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1.5rem; border-top: 1px solid var(--site-rule); padding-top: .75rem; color: var(--site-muted); font-size: .625rem; line-height: 1.8; }
 	.amp-usage ::selection { background: var(--site-accent); color: var(--site-paper); }
 
 	@media (max-width: 640px) {
@@ -134,6 +136,5 @@ const updated = new Intl.DateTimeFormat('zh-CN', {
 		.usage-chart { max-width: 100%; }
 		.model-mix dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
 		.model + .model:nth-child(odd) { border-left: 0; padding-left: 0; }
-		.usage-footnote { flex-direction: column; font-size: .6875rem; }
 	}
 </style>
