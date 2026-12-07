@@ -71,12 +71,11 @@ export async function syncAmpUsage({ now = new Date(), readReport = readUsage, d
   const daily = [];
   const models = new Map();
 
+  // Seven complete Shanghai days ending yesterday; today's partial usage waits for the next run.
   for (let index = 0; index < 7; index++) {
-    const start = new Date(today - (6 - index) * 86_400_000);
-    const end = new Date(Math.min(start.getTime() + 86_400_000, now.getTime()));
-    const report = start.getTime() === end.getTime()
-      ? { tokens: 0, models: [] }
-      : parseReport(await readReport({ start: start.toISOString(), end: end.toISOString() }));
+    const start = new Date(today - (7 - index) * 86_400_000);
+    const end = new Date(start.getTime() + 86_400_000);
+    const report = parseReport(await readReport({ start: start.toISOString(), end: end.toISOString() }));
     daily.push({ date: formatDate.format(start), tokens: report.tokens });
     for (const model of report.models) {
       if (model.tokens > 0) models.set(model.name, (models.get(model.name) ?? 0) + model.tokens);

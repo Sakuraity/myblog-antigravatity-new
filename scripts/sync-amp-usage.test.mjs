@@ -39,23 +39,21 @@ async function withDestination(work) {
   }
 }
 
-test('writes only public fields, aggregates model totals and uses Shanghai calendar days', async () => {
+test('writes only public fields, aggregates model totals and uses complete Shanghai days ending yesterday', async () => {
   await withDestination(async destination => {
     const reports = new Map([
+      ['2026-12-24T16:00:00.000Z', empty],
       ['2026-12-25T16:00:00.000Z', empty],
       ['2026-12-26T16:00:00.000Z', empty],
       ['2026-12-27T16:00:00.000Z', empty],
-      ['2026-12-28T16:00:00.000Z', empty],
-      ['2026-12-29T16:00:00.000Z', first],
-      ['2026-12-30T16:00:00.000Z', second],
-      ['2026-12-31T16:00:00.000Z', first],
+      ['2026-12-28T16:00:00.000Z', first],
+      ['2026-12-29T16:00:00.000Z', second],
+      ['2026-12-30T16:00:00.000Z', first],
     ]);
     await syncAmpUsage({
       now: new Date('2027-01-01T03:00:00Z'), destination,
       readReport: async ({ start, end }) => {
-        assert.equal(end, start === '2026-12-31T16:00:00.000Z'
-          ? '2027-01-01T03:00:00.000Z'
-          : new Date(new Date(start).getTime() + 86_400_000).toISOString());
+        assert.equal(end, new Date(new Date(start).getTime() + 86_400_000).toISOString());
         assert.ok(reports.has(start), `Unexpected range: ${start}`);
         return reports.get(start);
       },
@@ -63,17 +61,17 @@ test('writes only public fields, aggregates model totals and uses Shanghai calen
     assert.deepEqual(JSON.parse(await readFile(destination, 'utf8')), {
       source: 'Amp usage', updatedAt: '2027-01-01T03:00:00.000Z', timezone: 'Asia/Shanghai',
       daily: [
-        { date: '2026-12-26', tokens: 0 }, { date: '2026-12-27', tokens: 0 },
-        { date: '2026-12-28', tokens: 0 }, { date: '2026-12-29', tokens: 0 },
-        { date: '2026-12-30', tokens: 1500 }, { date: '2026-12-31', tokens: 5100 },
-        { date: '2027-01-01', tokens: 1500 },
+        { date: '2026-12-25', tokens: 0 }, { date: '2026-12-26', tokens: 0 },
+        { date: '2026-12-27', tokens: 0 }, { date: '2026-12-28', tokens: 0 },
+        { date: '2026-12-29', tokens: 1500 }, { date: '2026-12-30', tokens: 5100 },
+        { date: '2026-12-31', tokens: 1500 },
       ],
       models: [{ name: 'Model B', tokens: 5290 }, { name: 'Model A', tokens: 2810 }],
     });
   });
 });
 
-test('accepts genuine zero usage and a zero-duration day at Shanghai midnight', async () => {
+test('accepts genuine zero usage and excludes today at Shanghai midnight', async () => {
   await withDestination(async destination => {
     const snapshot = await syncAmpUsage({
       now: new Date('2026-12-31T16:00:00Z'), destination,
@@ -82,8 +80,8 @@ test('accepts genuine zero usage and a zero-duration day at Shanghai midnight', 
         return empty;
       },
     });
-    assert.equal(snapshot.daily[0].date, '2026-12-26');
-    assert.deepEqual(snapshot.daily.at(-1), { date: '2027-01-01', tokens: 0 });
+    assert.equal(snapshot.daily[0].date, '2026-12-25');
+    assert.deepEqual(snapshot.daily.at(-1), { date: '2026-12-31', tokens: 0 });
     assert.equal(snapshot.daily.length, 7);
     assert.equal(snapshot.daily.reduce((sum, day) => sum + day.tokens, 0), 0);
     assert.deepEqual(snapshot.models, []);
@@ -107,7 +105,7 @@ test('a failed or incomplete query never replaces the last valid snapshot', asyn
       await assert.rejects(syncAmpUsage({
         now: new Date('2027-01-01T03:00:00Z'), destination,
         readReport: async ({ start }) => {
-          if (start !== '2026-12-31T16:00:00.000Z') return empty;
+          if (start !== '2026-12-30T16:00:00.000Z') return empty;
           if (report === null) throw new Error('query failed');
           return report;
         },

@@ -1,8 +1,12 @@
 {
   "source": "Amp usage",
-  "updatedAt": "2026-12-07T03:01:21.256Z",
+  "updatedAt": "2026-12-07T05:36:19.798Z",
   "timezone": "Asia/Shanghai",
   "daily": [
+    {
+      "date": "2026-11-30",
+      "tokens": 0
+    },
     {
       "date": "2026-12-01",
       "tokens": 0
@@ -26,20 +30,16 @@
     {
       "date": "2026-12-06",
       "tokens": 14010162
-    },
-    {
-      "date": "2026-12-07",
-      "tokens": 26681405
     }
   ],
   "models": [
     {
-      "name": "GPT-6 Astra",
-      "tokens": 211602804
+      "name": "Opus 5.5",
+      "tokens": 198262118
     },
     {
-      "name": "Opus 5.5",
-      "tokens": 202130287
+      "name": "GPT-6 Astra",
+      "tokens": 189019852
     },
     {
       "name": "GPT-6.2 Astra",
@@ -55,11 +55,11 @@
     },
     {
       "name": "GPT-6.1 Terra",
-      "tokens": 2210871
+      "tokens": 1983175
     },
     {
       "name": "Gemini 3.7 Flash",
-      "tokens": 29854
+      "tokens": 27266
     },
     {
       "name": "gpt-image-2.6-sunburst",
