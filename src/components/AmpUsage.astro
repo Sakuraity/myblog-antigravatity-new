@@ -5,6 +5,10 @@ const total = usage.monthlyTokens;
 const weeklyTotal = usage.daily.reduce((sum, day) => sum + day.tokens, 0);
 const millions = (tokens: number) => (tokens / 1_000_000).toFixed(1);
 const shortDate = (date: string) => date.slice(5).replace('-', '/');
+const modelLabel = (name: string) => name.replace(
+	/^google-vertex\/gemini-([\d.]+)-([a-z])/,
+	(_, version, initial) => `Gemini ${version} ${initial.toUpperCase()}`,
+);
 const lastDay = usage.daily[usage.daily.length - 1];
 const chartMax = Math.max(50_000_000, Math.ceil(Math.max(...usage.daily.map(day => day.tokens)) / 50_000_000) * 50_000_000);
 const models = [...usage.models].sort((a, b) => b.tokens - a.tokens);
@@ -81,7 +85,7 @@ const displayedModels = [
 		<dl>
 			{displayedModels.map(model => (
 				<div class="model">
-					<dt>{model.name}</dt>
+					<dt>{modelLabel(model.name)}</dt>
 					<dd>{(weeklyTotal ? model.tokens / weeklyTotal * 100 : 0).toFixed(1)}<span>%</span></dd>
 				</div>
 			))}
@@ -139,8 +143,9 @@ const displayedModels = [
 	.model-mix h3 { font-size: .75rem; font-weight: 400; }
 	.model-mix h3 span { margin-left: .5rem; font-size: .6875rem; color: var(--site-muted); }
 	.model-mix dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: .9rem; }
+	.model { display: grid; grid-template-rows: 1fr auto; }
 	.model + .model { border-left: 1px solid var(--site-rule); padding-left: 1.25rem; }
-	.model dt { color: var(--site-muted); font-size: .6875rem; overflow-wrap: anywhere; }
+	.model dt { color: var(--site-muted); font-size: .75rem; overflow-wrap: anywhere; }
 	.model dd { margin-top: .3rem; font-family: "EB Garamond", serif; font-size: 1.75rem; line-height: 1.1; }
 	.model dd span { margin-left: .15em; font-size: .6em; color: var(--site-muted); }
 	.amp-usage ::selection { background: var(--site-accent); color: var(--site-paper); }
