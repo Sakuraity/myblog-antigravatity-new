@@ -53,6 +53,10 @@ test('writes only public fields, aggregates model totals and uses complete Shang
     await syncAmpUsage({
       now: new Date('2027-01-01T03:00:00Z'), destination,
       readReport: async ({ start, end }) => {
+        if (start === '2026-11-30T16:00:00.000Z') {
+          assert.equal(end, '2026-12-24T16:00:00.000Z');
+          return second;
+        }
         assert.equal(end, new Date(new Date(start).getTime() + 86_400_000).toISOString());
         assert.ok(reports.has(start), `Unexpected range: ${start}`);
         return reports.get(start);
@@ -60,6 +64,7 @@ test('writes only public fields, aggregates model totals and uses complete Shang
     });
     assert.deepEqual(JSON.parse(await readFile(destination, 'utf8')), {
       source: 'Amp usage', updatedAt: '2027-01-01T03:00:00.000Z', timezone: 'Asia/Shanghai',
+      monthlyTokens: 13200,
       daily: [
         { date: '2026-12-25', tokens: 0 }, { date: '2026-12-26', tokens: 0 },
         { date: '2026-12-27', tokens: 0 }, { date: '2026-12-28', tokens: 0 },
@@ -68,6 +73,17 @@ test('writes only public fields, aggregates model totals and uses complete Shang
       ],
       models: [{ name: 'Model B', tokens: 5290 }, { name: 'Model A', tokens: 2810 }],
     });
+  });
+});
+
+test('counts only the new month from the second day while retaining seven days of models', async () => {
+  await withDestination(async destination => {
+    const snapshot = await syncAmpUsage({
+      now: new Date('2027-01-02T03:00:00Z'), destination,
+      readReport: async () => first,
+    });
+    assert.equal(snapshot.monthlyTokens, 1500);
+    assert.deepEqual(snapshot.models, [{ name: 'Model A', tokens: 9800 }, { name: 'Model B', tokens: 700 }]);
   });
 });
 
@@ -105,7 +121,7 @@ test('a failed or incomplete query never replaces the last valid snapshot', asyn
       await assert.rejects(syncAmpUsage({
         now: new Date('2027-01-01T03:00:00Z'), destination,
         readReport: async ({ start }) => {
-          if (start !== '2026-12-30T16:00:00.000Z') return empty;
+          if (start !== '2026-11-30T16:00:00.000Z') return empty;
           if (report === null) throw new Error('query failed');
           return report;
         },

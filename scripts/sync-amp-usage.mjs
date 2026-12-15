@@ -60,7 +60,7 @@ function parseReport(report) {
     return { name: row[modelColumn], tokens: tokenCount(row[tokenColumn]) };
   });
   if (models.reduce((sum, model) => sum + model.tokens, 0) !== tokens) {
-    throw new Error('Amp 模型合计与当日总量不一致，保留上一次快照。');
+    throw new Error('Amp 模型合计与查询区间总量不一致，保留上一次快照。');
   }
   return { tokens, models };
 }
@@ -82,10 +82,22 @@ export async function syncAmpUsage({ now = new Date(), readReport = readUsage, d
     }
   }
 
+  // On the first of a month, yesterday still belongs to the completed month.
+  const monthStart = `${daily.at(-1).date.slice(0, 7)}-01`;
+  let monthlyTokens = daily.reduce((sum, day) => sum + (day.date >= monthStart ? day.tokens : 0), 0);
+  if (monthStart < daily[0].date) {
+    const earlier = await readReport({
+      start: new Date(`${monthStart}T00:00:00+08:00`).toISOString(),
+      end: new Date(`${daily[0].date}T00:00:00+08:00`).toISOString(),
+    });
+    monthlyTokens += parseReport(earlier).tokens;
+  }
+
   const snapshot = {
     source: 'Amp usage',
     updatedAt: cutoff,
     timezone,
+    monthlyTokens,
     daily,
     models: [...models].map(([name, tokens]) => ({ name, tokens }))
       .sort((a, b) => b.tokens - a.tokens || a.name.localeCompare(b.name)),
@@ -104,7 +116,7 @@ export async function syncAmpUsage({ now = new Date(), readReport = readUsage, d
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const snapshot = await syncAmpUsage();
-    console.log(`公开用量快照已更新：${snapshot.daily[0].date} 至 ${snapshot.daily.at(-1).date}，${snapshot.daily.reduce((sum, day) => sum + day.tokens, 0).toLocaleString('en-US')} tokens。`);
+    console.log(`截至 ${snapshot.daily.at(-1).date}，当月累计 ${snapshot.monthlyTokens.toLocaleString('en-US')} tokens。`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

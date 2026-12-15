@@ -1,10 +1,10 @@
 ---
 import usage from '../data/amp-usage.json';
 
-const total = usage.daily.reduce((sum, day) => sum + day.tokens, 0);
+const total = usage.monthlyTokens;
+const weeklyTotal = usage.daily.reduce((sum, day) => sum + day.tokens, 0);
 const millions = (tokens: number) => (tokens / 1_000_000).toFixed(1);
 const shortDate = (date: string) => date.slice(5).replace('-', '/');
-const firstDay = usage.daily[0];
 const lastDay = usage.daily[usage.daily.length - 1];
 const chartMax = Math.max(50_000_000, Math.ceil(Math.max(...usage.daily.map(day => day.tokens)) / 50_000_000) * 50_000_000);
 const models = [...usage.models].sort((a, b) => b.tokens - a.tokens);
@@ -31,16 +31,18 @@ const displayedModels = [
 
 	<div class="usage-body">
 		<div class="usage-total">
-			<p class="period">{shortDate(firstDay.date)} — {shortDate(lastDay.date)} <span>· 近 {usage.daily.length} 日</span></p>
+			<p class="period">{Number(lastDay.date.slice(5, 7))} 月累计 <span>· 截至 {shortDate(lastDay.date)}</span></p>
 			<p class="total">
-				<span aria-hidden="true">{millions(total)}<span class="unit">M</span></span>
+				<span aria-hidden="true">{total >= 999_950_000
+					? <>{(total / 1_000_000_000).toFixed(2)}<span class="unit">B</span></>
+					: <>{millions(total)}<span class="unit">M</span></>}</span>
 				<span class="sr-only">{total.toLocaleString('zh-CN')} tokens</span>
 			</p>
 			<p class="total-caption">tokens</p>
 		</div>
 
 		<figure class="usage-chart">
-			<figcaption><span>每日用量</span><span>百万 tokens</span></figcaption>
+			<figcaption><span>近 7 日用量</span><span>百万 tokens</span></figcaption>
 			<svg viewBox="0 0 350 150" aria-hidden="true">
 				<line x1="26" x2="350" y1="118" y2="118" class="ground" />
 				{usage.daily.map((day, index) => {
@@ -75,12 +77,12 @@ const displayedModels = [
 	</div>
 
 	<div class="model-mix">
-		<h3>模型足迹 <span>按 tokens 占比</span></h3>
+		<h3>模型足迹 <span>近 7 日 tokens 占比</span></h3>
 		<dl>
 			{displayedModels.map(model => (
 				<div class="model">
 					<dt>{model.name}</dt>
-					<dd>{(total ? model.tokens / total * 100 : 0).toFixed(1)}<span>%</span></dd>
+					<dd>{(weeklyTotal ? model.tokens / weeklyTotal * 100 : 0).toFixed(1)}<span>%</span></dd>
 				</div>
 			))}
 		</dl>
