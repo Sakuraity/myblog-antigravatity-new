@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { validateCodex } from './import-codex-usage.mjs';
 import { syncAmpUsage } from './sync-amp-usage.mjs';
 
 const empty = 'Total tokens: 0\n\n## Usage by Thread\n';
@@ -102,6 +103,21 @@ test('accepts genuine zero usage and excludes today at Shanghai midnight', async
     assert.equal(snapshot.daily.reduce((sum, day) => sum + day.tokens, 0), 0);
     assert.deepEqual(snapshot.models, []);
   });
+});
+
+test('imports only public Codex totals covering the same week, including across a month boundary', () => {
+  const dates = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'];
+  const daily = dates.map((date, i) => ({ date, tokens: i + 1 }));
+  const snapshot = { monthlyTokens: 18, daily };
+  validateCodex(snapshot, daily);
+  for (const invalid of [
+    { ...snapshot, monthlyTokens: 28 }, { ...snapshot, monthlyTokens: 17 },
+    { ...snapshot, daily: daily.slice(1) }, { ...snapshot, daily: daily.toReversed() },
+    { ...snapshot, extra: 'private' },
+    ...[{ tokens: -1 }, { tokens: 0.5 }, { detail: 'private' }].map(change => ({
+      ...snapshot, daily: [{ ...daily[0], ...change }, ...daily.slice(1)],
+    })),
+  ]) assert.throws(() => validateCodex(invalid, daily));
 });
 
 test('a failed or incomplete query never replaces the last valid snapshot', async t => {

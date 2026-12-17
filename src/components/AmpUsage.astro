@@ -1,16 +1,24 @@
 ---
 import usage from '../data/amp-usage.json';
+import codex from '../data/codex-usage.json';
 
-const total = usage.monthlyTokens;
-const weeklyTotal = usage.daily.reduce((sum, day) => sum + day.tokens, 0);
+// Never add a stale Mac snapshot to a newer Amp reporting window.
+const inSync = usage.daily.every((day, i) => day.date === codex.daily[i]?.date);
+const total = inSync ? usage.monthlyTokens + codex.monthlyTokens : usage.monthlyTokens;
+const daily = inSync ? usage.daily.map(({ date, tokens }, i) => ({ date, tokens: tokens + codex.daily[i].tokens })) : usage.daily;
+const ampWeekly = usage.daily.reduce((sum, day) => sum + day.tokens, 0);
 const millions = (tokens: number) => (tokens / 1_000_000).toFixed(1);
+const compact = (tokens: number) => tokens >= 999_950_000
+	? `${(tokens / 1_000_000_000).toFixed(2)}B` : `${millions(tokens)}M`;
+const label = compact(total);
 const shortDate = (date: string) => date.slice(5).replace('-', '/');
 const modelLabel = (name: string) => name.replace(
 	/^google-vertex\/gemini-([\d.]+)-([a-z])/,
 	(_, version, initial) => `Gemini ${version} ${initial.toUpperCase()}`,
 );
-const lastDay = usage.daily[usage.daily.length - 1];
-const chartMax = Math.max(50_000_000, Math.ceil(Math.max(...usage.daily.map(day => day.tokens)) / 50_000_000) * 50_000_000);
+const lastDay = daily[daily.length - 1];
+const codexDate = codex.daily[codex.daily.length - 1].date;
+const chartMax = Math.max(50_000_000, Math.ceil(Math.max(...daily.map(day => day.tokens)) / 50_000_000) * 50_000_000);
 const models = [...usage.models].sort((a, b) => b.tokens - a.tokens);
 const displayedModels = [
 	...models.slice(0, 3),
@@ -20,42 +28,50 @@ const displayedModels = [
 
 <section id="amp-usage" class="amp-usage mt-24 md:mt-32" aria-labelledby="amp-usage-title" data-pagefind-ignore>
 	<header class="usage-heading">
-		<h2 id="amp-usage-title">
-			<svg class="amp-mark" viewBox="0 0 1902 827" fill="none" aria-hidden="true" focusable="false">
-				<g transform="matrix(1 0 -0.14054 1 55 0)" fill="currentColor">
-					<path fill-rule="evenodd" d="M514 10H600V610H514V520C460 578 384 610 300 610C134.3 610 0 475.7 0 310C0 144.3 134.3 10 300 10C384 10 460 42 514 100ZM514 310C514 191.8 418.2 96 300 96C181.8 96 86 191.8 86 310C86 428.2 181.8 524 300 524C418.2 524 514 428.2 514 310Z" />
-					<path d="M740 10H826V610H740ZM910 10H996V610H910ZM1080 10H1166V610H1080Z" />
-					<path fill-rule="evenodd" d="M1250 10H1336V100C1390 42 1474 10 1580 10C1745.7 10 1880 144.3 1880 310C1880 475.7 1745.7 610 1580 610C1474 610 1390 578 1336 520V817H1250ZM1794 310C1794 191.8 1698.2 96 1580 96C1461.8 96 1366 191.8 1366 310C1366 428.2 1461.8 524 1580 524C1698.2 524 1794 428.2 1794 310Z" />
-				</g>
-			</svg>
-			<span>With Ampcode</span>
-		</h2>
+		<h2 id="amp-usage-title">With AI</h2>
+		<p class="usage-intro">写作、构建与探索中的一点记录。</p>
 	</header>
-	<p class="usage-intro">写作、构建与探索中的一点记录。</p>
 
 	<div class="usage-body">
 		<div class="usage-total">
-			<p class="period">{Number(lastDay.date.slice(5, 7))} 月累计 <span>· 截至 {shortDate(lastDay.date)}</span></p>
+			<p class="period">{Number(lastDay.date.slice(5, 7))} 月累计 <span>· 截至 {shortDate(lastDay.date)}</span>{!inSync && ' · 仅 Amp'}</p>
 			<p class="total">
-				<span aria-hidden="true">{total >= 999_950_000
-					? <>{(total / 1_000_000_000).toFixed(2)}<span class="unit">B</span></>
-					: <>{millions(total)}<span class="unit">M</span></>}</span>
-				<span class="sr-only">{total.toLocaleString('zh-CN')} tokens</span>
+				<span aria-hidden="true">{label.slice(0, -1)}<span class="unit">{label.slice(-1)}</span></span>
+				<span class="sr-only">{total.toLocaleString('zh-CN')}</span>
+				<span class="total-caption">tokens</span>
 			</p>
-			<p class="total-caption">tokens</p>
+			<dl class="sources">
+				<div>
+					<dt>
+						<span class="sr-only">Amp</span>
+						<svg class="amp-mark" viewBox="0 0 1902 827" fill="none" aria-hidden="true" focusable="false">
+							<g transform="matrix(1 0 -0.14054 1 55 0)" fill="currentColor">
+								<path fill-rule="evenodd" d="M514 10H600V610H514V520C460 578 384 610 300 610C134.3 610 0 475.7 0 310C0 144.3 134.3 10 300 10C384 10 460 42 514 100ZM514 310C514 191.8 418.2 96 300 96C181.8 96 86 191.8 86 310C86 428.2 181.8 524 300 524C418.2 524 514 428.2 514 310Z" />
+								<path d="M740 10H826V610H740ZM910 10H996V610H910ZM1080 10H1166V610H1080Z" />
+								<path fill-rule="evenodd" d="M1250 10H1336V100C1390 42 1474 10 1580 10C1745.7 10 1880 144.3 1880 310C1880 475.7 1745.7 610 1580 610C1474 610 1390 578 1336 520V817H1250ZM1794 310C1794 191.8 1698.2 96 1580 96C1461.8 96 1366 191.8 1366 310C1366 428.2 1461.8 524 1580 524C1698.2 524 1794 428.2 1794 310Z" />
+							</g>
+						</svg>
+					</dt>
+					<dd><span aria-hidden="true">{compact(usage.monthlyTokens)}</span><span class="sr-only">{usage.monthlyTokens.toLocaleString('zh-CN')} tokens</span></dd>
+				</div>
+				<div>
+					<dt>Codex{!inSync && <span> · 截至 {shortDate(codexDate)}</span>}</dt>
+					<dd><span aria-hidden="true">{compact(codex.monthlyTokens)}</span><span class="sr-only">{codex.monthlyTokens.toLocaleString('zh-CN')} tokens</span></dd>
+				</div>
+			</dl>
 		</div>
 
 		<figure class="usage-chart">
-			<figcaption><span>近 7 日用量</span><span>百万 tokens</span></figcaption>
+			<figcaption><span>{inSync ? '近 7 日合计' : 'Amp 近 7 日用量'}</span><span>百万 tokens</span></figcaption>
 			<svg viewBox="0 0 350 150" aria-hidden="true">
 				<line x1="26" x2="350" y1="118" y2="118" class="ground" />
-				{usage.daily.map((day, index) => {
+				{daily.map((day, index) => {
 					const x = 49 + index * 46;
 					const height = day.tokens / chartMax * 94;
 					const r = 3 + height * .05;
 					const top = 118 - height;
 					return (
-						<g class:list={['day', { today: index === usage.daily.length - 1 }]} style={`--delay:${index * 80}ms`}>
+						<g class:list={['day', { today: index === daily.length - 1 }]} style={`--delay:${index * 80}ms`}>
 							{day.tokens > 0 ? (
 								<g class="tree">
 									<line x1={x} x2={x} y1="118" y2={top + r * 2} class="trunk" />
@@ -74,19 +90,19 @@ const displayedModels = [
 				<table>
 					<caption>每日 tokens 用量</caption>
 					<thead><tr><th scope="col">日期</th><th scope="col">Tokens</th></tr></thead>
-					<tbody>{usage.daily.map(day => <tr><th scope="row">{day.date}</th><td>{day.tokens.toLocaleString('zh-CN')}</td></tr>)}</tbody>
+					<tbody>{daily.map(day => <tr><th scope="row">{day.date}</th><td>{day.tokens.toLocaleString('zh-CN')}</td></tr>)}</tbody>
 				</table>
 			</div>
 		</figure>
 	</div>
 
 	<div class="model-mix">
-		<h3>模型足迹 <span>近 7 日 tokens 占比</span></h3>
+		<h3>模型足迹 <span>Amp 近 7 日 tokens 占比</span></h3>
 		<dl>
 			{displayedModels.map(model => (
 				<div class="model">
 					<dt>{modelLabel(model.name)}</dt>
-					<dd>{(weeklyTotal ? model.tokens / weeklyTotal * 100 : 0).toFixed(1)}<span>%</span></dd>
+					<dd>{(ampWeekly ? model.tokens / ampWeekly * 100 : 0).toFixed(1)}<span>%</span></dd>
 				</div>
 			))}
 		</dl>
@@ -104,24 +120,28 @@ const displayedModels = [
 		font-variant-numeric: tabular-nums;
 	}
 
+	.usage-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 	.usage-heading h2 {
-		display: flex;
-		align-items: center;
-		gap: .75rem;
 		font-family: "EB Garamond", serif;
 		font-size: 1.5rem;
 		font-weight: 500;
 		font-style: italic;
 		color: var(--site-accent);
 	}
-	.amp-mark { display: block; width: 2.875rem; height: 1.25rem; flex-shrink: 0; }
-	.usage-intro { margin-top: .65rem; font-family: "Noto Serif SC", serif; font-size: .875rem; line-height: 1.8; color: var(--site-muted); }
+	.amp-mark { display: block; width: 2.125rem; height: 1rem; }
+	.usage-intro { font-family: "Noto Serif SC", serif; font-size: .8125rem; line-height: 1.8; color: var(--site-muted); }
 	.usage-body { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 2rem; padding-block: 2rem; }
 	.period { font-size: .75rem; color: var(--site-muted); }
 	.period span { margin-left: .35rem; }
 	.total { margin-top: .4rem; font-family: "EB Garamond", serif; font-size: clamp(4rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -.035em; color: var(--site-accent); }
 	.unit { margin-left: .12em; font-size: .52em; font-style: italic; letter-spacing: 0; }
-	.total-caption { margin-top: .6rem; font-size: .75rem; }
+	.total-caption { margin-left: .6rem; font: italic 1.125rem "EB Garamond", serif; letter-spacing: normal; color: var(--site-muted); }
+	.sources { display: flex; gap: 1.5rem; margin-top: 1.125rem; }
+	.sources > div { display: grid; grid-template-rows: 1fr auto; }
+	.sources > div + div { padding-left: 1.5rem; border-left: 1px solid var(--site-rule); }
+	.sources dt { font-size: .875rem; font-weight: 500; line-height: 1rem; color: var(--site-accent); }
+	.sources dt span { font-size: .6875rem; color: var(--site-muted); font-weight: 400; }
+	.sources dd { margin-top: .3rem; font: 1.5rem/1.1 "EB Garamond", serif; }
 	.usage-chart { min-width: 0; }
 	.usage-chart figcaption { display: flex; justify-content: space-between; gap: 1rem; font-size: .6875rem; color: var(--site-muted); }
 	.usage-chart svg { display: block; width: 100%; margin-top: .5rem; overflow: visible; }
