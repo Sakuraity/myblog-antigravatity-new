@@ -1,13 +1,9 @@
 {
   "source": "Amp usage",
-  "updatedAt": "2026-12-18T03:01:33.070Z",
+  "updatedAt": "2026-12-19T03:01:36.549Z",
   "timezone": "Asia/Shanghai",
-  "monthlyTokens": 1679831037,
+  "monthlyTokens": 1751434972,
   "daily": [
-    {
-      "date": "2026-12-11",
-      "tokens": 113655227
-    },
     {
       "date": "2026-12-12",
       "tokens": 8003559
@@ -31,36 +27,40 @@
     {
       "date": "2026-12-17",
       "tokens": 112317601
+    },
+    {
+      "date": "2026-12-18",
+      "tokens": 71603935
     }
   ],
   "models": [
     {
       "name": "GPT-6.3 Astra",
-      "tokens": 335738798
+      "tokens": 393629497
     },
     {
       "name": "Opus 5.5",
-      "tokens": 139317444
-    },
-    {
-      "name": "google-vertex/gemini-4-neon",
-      "tokens": 48291645
+      "tokens": 96206301
     },
     {
       "name": "GPT-6 Astra",
-      "tokens": 18302480
+      "tokens": 9370985
     },
     {
-      "name": "GPT-6.2 Astra",
-      "tokens": 5571675
+      "name": "google-vertex/gemini-4-neon",
+      "tokens": 6064271
     },
     {
       "name": "gpt-image-2.6-sunburst",
-      "tokens": 182330
+      "tokens": 109892
+    },
+    {
+      "name": "Nano Banana 3",
+      "tokens": 49526
     },
     {
       "name": "GPT-6.1 Terra",
-      "tokens": 98550
+      "tokens": 21158
     },
     {
       "name": "google-vertex/gemini-3.7-flash",
