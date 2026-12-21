@@ -1,17 +1,9 @@
 {
   "source": "Amp usage",
-  "updatedAt": "2026-12-19T03:01:36.549Z",
+  "updatedAt": "2026-12-21T02:46:26.508Z",
   "timezone": "Asia/Shanghai",
-  "monthlyTokens": 1751434972,
+  "monthlyTokens": 1755831736,
   "daily": [
-    {
-      "date": "2026-12-12",
-      "tokens": 8003559
-    },
-    {
-      "date": "2026-12-13",
-      "tokens": 57972524
-    },
     {
       "date": "2026-12-14",
       "tokens": 53632666
@@ -31,24 +23,32 @@
     {
       "date": "2026-12-18",
       "tokens": 71603935
+    },
+    {
+      "date": "2026-12-19",
+      "tokens": 4396764
+    },
+    {
+      "date": "2026-12-20",
+      "tokens": 0
     }
   ],
   "models": [
     {
       "name": "GPT-6.3 Astra",
-      "tokens": 393629497
+      "tokens": 398019731
     },
     {
       "name": "Opus 5.5",
-      "tokens": 96206301
-    },
-    {
-      "name": "GPT-6 Astra",
-      "tokens": 9370985
+      "tokens": 39468032
     },
     {
       "name": "google-vertex/gemini-4-neon",
-      "tokens": 6064271
+      "tokens": 3388824
+    },
+    {
+      "name": "GPT-6 Astra",
+      "tokens": 2822567
     },
     {
       "name": "gpt-image-2.6-sunburst",
@@ -59,12 +59,12 @@
       "tokens": 49526
     },
     {
-      "name": "GPT-6.1 Terra",
-      "tokens": 21158
+      "name": "google-vertex/gemini-3.7-flash",
+      "tokens": 12112
     },
     {
-      "name": "google-vertex/gemini-3.7-flash",
-      "tokens": 5582
+      "name": "GPT-6.1 Terra",
+      "tokens": 7209
     }
   ]
 }
