@@ -1,57 +1,158 @@
 ---
-// WorkCard.astro - 作品展示卡片组件
+import type { CollectionEntry } from 'astro:content';
+
 interface Props {
-    title: string;
-    description: string;
-    link?: string;
-    tags?: string[];
-    featured?: boolean;
-    slug: string;
+    work: CollectionEntry<'works'>;
 }
 
-const { title, description, link, tags, featured } = Astro.props;
+const { work } = Astro.props;
+const { title, link, coverImage, coverAlt, gallery } = work.data;
+const { Content } = await work.render();
 ---
 
-<article class="group relative flex flex-col border-b border-black/10 dark:border-white/10 pb-6">
-    {featured && (
-        <div class="absolute top-3 right-3 z-10">
-            <span class="px-2 py-1 text-[10px] uppercase tracking-widest text-primary bg-surface-light dark:bg-surface-dark border border-primary/20 rounded-sm">Featured</span>
+<article class="spread font-serif" aria-labelledby={`${work.slug}-title`}>
+    <img class="art" src={coverImage.src} width={coverImage.width} height={coverImage.height} alt={coverAlt} />
+    <div class="copy">
+        <div class="flex items-center justify-between gap-2">
+            <h2 id={`${work.slug}-title`} class:list={{ long: title.length > 12 }}>{title}</h2>
+            <a class="repo inline-flex items-center gap-1.5 font-sans text-primary" href={link}
+               target="_blank" rel="noopener noreferrer" aria-label={`${title} 的 GitHub 仓库`}>
+                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                </svg>
+                GitHub
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <path d="M3 13 13 3M4 3h9v9" />
+                </svg>
+            </a>
         </div>
-    )}
-    
-    <div class="aspect-video rounded-sm border border-black/10 dark:border-white/10 bg-primary/5 flex items-center justify-center">
-        <span class="font-serif text-5xl text-primary/40 select-none">{title.charAt(0)}</span>
-    </div>
-    
-    <div class="pt-4 flex flex-col flex-grow">
-        <h3 class="text-xl font-serif font-medium mb-2 text-text-light dark:text-text-dark">
-            {title}
-        </h3>
-        <p class="text-sm text-text-muted-light dark:text-text-muted-dark line-clamp-2 mb-4 flex-grow">
-            {description}
-        </p>
-        
-        {tags && tags.length > 0 && (
-            <div class="flex flex-wrap gap-2 mb-4">
-                {tags.map(tag => (
-                    <span class="text-xs px-2 py-1 bg-primary/5 rounded-sm text-text-muted-light dark:text-text-muted-dark">
-                        {tag}
-                    </span>
+        <Content />
+        {gallery.length > 0 && (
+            <div class="strip flex items-center">
+                {gallery.map(({ src, thumbnails, alt, caption }) => (
+                    <a href={src.src} data-astro-reload data-caption={caption} aria-label={`放大查看${alt}`}
+                       class:list={{ panel: src.format === 'svg', wide: src.width > 2 * src.height }}>
+                        <img src={thumbnails?.x2.src ?? src.src} alt={alt}
+                             srcset={thumbnails && `${thumbnails.x2.src} 2x, ${thumbnails.x3.src} 3x`} />
+                    </a>
                 ))}
             </div>
         )}
-        
-        <div class="flex items-center gap-3">
-            {link && (
-                <a 
-                    href={link} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    class="text-sm font-medium text-primary hover:underline underline-offset-4"
-                >
-                    Visit →
-                </a>
-            )}
-        </div>
     </div>
 </article>
+
+<style>
+    .spread {
+        display: grid;
+        grid-template-columns: 39% 57%;
+        gap: 4%;
+        align-items: center;
+        min-height: clamp(322px, 44cqi, 435px);
+        padding-block: clamp(24px, 3.7cqi, 35px);
+    }
+
+    .art {
+        justify-self: center;
+        width: min(100%, 315px);
+        height: clamp(228px, 34cqi, 315px);
+        object-fit: contain;
+    }
+
+    h2 {
+        font-size: clamp(38px, 6.5cqi, 68px);
+        letter-spacing: -.035em;
+        line-height: 1.08;
+    }
+
+    .long { font-size: clamp(32px, 5.7cqi, 56px); }
+
+    .repo {
+        min-height: 44px;
+        font-size: 14px;
+        flex-shrink: 0;
+        text-underline-offset: 4px;
+    }
+
+    .copy :global(p) {
+        margin-top: 12px;
+        color: color-mix(in srgb, var(--site-ink) 89%, var(--site-paper));
+        font-size: clamp(15px, 1.94cqi, 19px);
+        line-height: 1.8;
+        text-wrap: pretty;
+    }
+
+    .copy :global(p + p) { margin-top: 8px; }
+
+    .strip {
+        gap: clamp(5px, 1cqi, 12px);
+        margin-top: clamp(17px, 2.25cqi, 23px);
+    }
+
+    .strip a {
+        flex: 1;
+        min-width: 0;
+        border-radius: 6px;
+        cursor: zoom-in;
+    }
+
+    .strip img {
+        width: 100%;
+        aspect-ratio: 111 / 78;
+        min-height: 44px;
+        object-fit: cover;
+        border-radius: inherit;
+        outline: 1px solid rgb(24 35 14 / 15%);
+        outline-offset: -1px;
+    }
+
+    .strip .panel { flex: .835; }
+    .panel img { object-fit: contain; aspect-ratio: 478 / 403; background: #f4f5ec; }
+
+    @media (hover: hover) {
+        .repo:hover { text-decoration: underline; }
+        .strip a:hover { box-shadow: 0 6px 12px #28311e29; }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .strip a { transition: transform .28s cubic-bezier(.16, 1, .3, 1), box-shadow .28s; }
+        .strip a:hover { transform: translateY(-4px); }
+    }
+
+    @container (max-width: 655px) {
+        .spread { grid-template-columns: 35% 62%; gap: 3%; }
+        .copy :global(p) { font-size: 14px; line-height: 1.72; }
+        .repo { font-size: 13px; }
+    }
+
+    @container (max-width: 536px) {
+        .spread {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 13px;
+            padding-block: 16px 21px;
+            min-height: clamp(450px, 64cqi + 252px, 527px);
+        }
+
+        .art { width: 100%; height: clamp(183px, 58cqi, 224px); }
+        .spread:has(.strip) .art { height: clamp(155px, 49cqi, 208px); }
+        .copy { width: 100%; }
+        h2 { font-size: clamp(34px, 10.5cqi, 48px); }
+        .long { font-size: clamp(27px, 9.3cqi, 44px); }
+        .copy :global(p) { font-size: clamp(14px, 4.2cqi, 16px); line-height: 1.7; margin-top: 7px; }
+        .copy :global(p + p) { margin-top: 5px; }
+        .strip { margin-top: 14px; gap: 7px; }
+    }
+
+    @container (max-width: 348px) {
+        .repo { font-size: 12px; gap: 4px; }
+        .repo svg:last-child { display: none; }
+        .strip { gap: 5px; }
+    }
+
+    @container (max-width: 310px) {
+        .repo svg { display: none; }
+        h2 { font-size: 10.8cqi; }
+        .long { font-size: 9.2cqi; }
+    }
+</style>

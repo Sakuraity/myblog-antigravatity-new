@@ -70,7 +70,7 @@ const isHome = Astro.url.pathname === '/';
 				
 				<!-- Center: Nav -->
 				<div class:list={['hidden md:flex', isHome ? 'col-span-9 justify-start' : 'col-span-6 justify-center']}>
-				<nav class="flex items-center gap-8 text-xs font-medium uppercase tracking-widest text-text-muted-light dark:text-text-muted-dark">
+				<nav class="flex items-center gap-2.5 lg:gap-8 text-xs font-medium uppercase tracking-widest text-text-muted-light dark:text-text-muted-dark">
 					<a href="/" class="hover:text-text-light dark:hover:text-text-dark transition-colors relative group py-2">
 						Home
 						<span class="absolute bottom-0 left-0 w-0 h-px bg-primary transition-all group-hover:w-full"></span>

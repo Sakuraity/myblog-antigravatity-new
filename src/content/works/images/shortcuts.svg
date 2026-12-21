@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="478" height="403" viewBox="0 0 478 403" xml:lang="zh-CN" role="img">
+  <title>Switch Panel 快捷操作</title>
+  <desc>仅保持唤醒已开启。深色模式、隐藏桌面图标、低电量模式、屏幕清洁和清空废纸篓均已关闭。下方是锁定屏幕按钮。</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".8">
+      <stop stop-color="#f2f3eb"/>
+      <stop offset=".58" stop-color="#faf9f3"/>
+      <stop offset="1" stop-color="#f5f5ee"/>
+    </linearGradient>
+    <radialGradient id="wash" cx="0" cy="1" r=".41">
+      <stop stop-color="#dce7d9"/>
+      <stop offset="1" stop-color="#e4ecdd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#0088ff"/>
+      <stop offset="1" stop-color="#0076f9"/>
+    </linearGradient>
+    <filter id="lift" x="-30%" y="-50%" width="160%" height="210%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <g id="cap">
+      <rect width="44" height="27" rx="13.5" y="1.1" fill="#111412" opacity=".22" filter="url(#lift)"/>
+      <rect width="44" height="27" rx="13.5" fill="white"/>
+    </g>
+    <g id="off">
+      <rect width="76" height="34" rx="17" fill="#242827" opacity=".13"/>
+      <use xlink:href="#cap" x="3.5" y="3.5"/>
+    </g>
+  </defs>
+  <rect width="478" height="403" rx="18" fill="url(#paper)"/>
+  <rect width="478" height="403" rx="18" fill="url(#wash)"/>
+  <g transform="translate(379 18)">
+    <use xlink:href="#off"/>
+    <use xlink:href="#off" y="55"/>
+    <rect y="110" width="76" height="34" rx="17" fill="url(#blue)"/>
+    <use xlink:href="#cap" x="28.5" y="113.5"/>
+    <use xlink:href="#off" y="165"/>
+    <use xlink:href="#off" y="220"/>
+    <use xlink:href="#off" y="275"/>
+  </g>
+  <rect x="22" y="346" width="134" height="42" rx="10" fill="#202218" opacity=".085"/>
+  <g font-family="PingFang SC,Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="23" font-weight="500" fill="#171914">
+    <text x="22" y="43">深色模式</text>
+    <text x="22" y="98">隐藏桌面图标</text>
+    <text x="22" y="153">保持唤醒</text>
+    <text x="22" y="208">低电量模式</text>
+    <text x="22" y="263">屏幕清洁</text>
+    <text x="22" y="318">清空废纸篓</text>
+    <text x="89" y="375" text-anchor="middle">锁定屏幕</text>
+  </g>
+</svg>

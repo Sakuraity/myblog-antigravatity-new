@@ -3,67 +3,283 @@ import Layout from '../layouts/Layout.astro';
 import WorkCard from '../components/WorkCard.astro';
 import { getCollection } from 'astro:content';
 
-const works = (await getCollection('works')).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
-
-// Separate featured and regular works
-const featuredWorks = works.filter(w => w.data.featured);
-const regularWorks = works.filter(w => !w.data.featured);
+const works = (await getCollection('works')).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <Layout title="Crafts | Kangyuan's Blog" description="我做的一些产品和项目。">
-    <div class="max-w-5xl mx-auto py-12">
-        <header class="text-center mb-12">
-            <h1 class="font-serif text-4xl font-bold mb-4">Crafts</h1>
-            <p class="text-xl text-text-muted-light dark:text-text-muted-dark italic font-serif">
-                我做的一些产品和项目。
-            </p>
+    <div class="crafts mx-auto -mt-8">
+        <header class="flex items-center justify-between gap-2 font-serif">
+            <h1 class="flex items-center gap-2.5">
+                <img src="/images/crafts-hammer.webp" width="144" height="142" alt="" />
+                Crafts
+            </h1>
+            <em class="text-primary">Hammer Seeking Nails</em>
         </header>
-        
-        {/* Featured Works */}
-        {featuredWorks.length > 0 && (
-            <section class="mb-16">
-                <h2 class="text-lg font-medium text-text-muted-light dark:text-text-muted-dark uppercase tracking-widest mb-6">Featured</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {featuredWorks.map(work => (
-                        <WorkCard 
-                            title={work.data.title}
-                            description={work.data.description}
-                            link={work.data.link}
-                            tags={work.data.tags}
-                            featured={work.data.featured}
-                            slug={work.slug}
-                        />
-                    ))}
+
+        {works.map((work, index) => (
+            <div id={work.slug} data-work hidden={index !== 0}>
+                <WorkCard work={work} />
+            </div>
+        ))}
+        {works.length === 0 && <p class="text-center py-20">暂无作品</p>}
+
+        <section class="viewer font-serif" aria-labelledby="gallery-title" hidden data-pagefind-ignore>
+            <div class="flex items-center justify-between py-1.5">
+                <h2 id="gallery-title" class="text-[29px]"></h2>
+                <button type="button" class="-mr-2.5" aria-label="返回作品" data-close>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
+                </button>
+            </div>
+            <figure>
+                <div class="photo grid place-items-center">
+                    <p role="status" hidden></p>
                 </div>
-            </section>
-        )}
-        
-        {/* All Works */}
-        <section>
-            {featuredWorks.length > 0 && (
-                <h2 class="text-lg font-medium text-text-muted-light dark:text-text-muted-dark uppercase tracking-widest mb-6">All Projects</h2>
-            )}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {regularWorks.map(work => (
-                    <WorkCard 
-                        title={work.data.title}
-                        description={work.data.description}
-                        link={work.data.link}
-                        tags={work.data.tags}
-                        featured={work.data.featured}
-                        slug={work.slug}
-                    />
-                ))}
-            </div>
+                <figcaption class="flex items-center justify-between gap-2 pt-1.5 pb-3 sm:pt-3">
+                    <button type="button" class="-ml-2.5" aria-label="上一张" data-prev>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+                    </button>
+                    <span class="text-center text-balance" aria-live="polite"></span>
+                    <button type="button" class="-mr-2.5" aria-label="下一张" data-next>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+                    </button>
+                </figcaption>
+            </figure>
         </section>
-        
-        {works.length === 0 && (
-            <div class="text-center py-20 text-text-muted-light dark:text-text-muted-dark">
-                <p class="text-lg">暂无作品</p>
-                <p class="text-sm mt-2">即将上线...</p>
-            </div>
+
+        {works.length > 0 && (
+            <nav aria-label="作品目录" class="flex font-serif" data-pagefind-ignore>
+                {works.map(({ slug, data }, index) => (
+                    <button type="button" aria-pressed={index === 0} aria-controls={slug}
+                            aria-label={`${data.title}，${data.label}`}>
+                        <img src={data.coverImage.src} alt="" />
+                        <span>{data.title}</span>
+                        <small class="font-sans">{data.label}</small>
+                    </button>
+                ))}
+            </nav>
         )}
+        <span role="status" class="sr-only"></span>
+        <noscript>
+            <style is:inline>
+                .crafts [data-work][hidden] { display: block; }
+                .crafts nav { display: none; }
+            </style>
+        </noscript>
     </div>
 </Layout>
+
+<script>
+    document.addEventListener('astro:page-load', () => {
+        const root = document.querySelector<HTMLElement>('.crafts');
+        if (!root || root.dataset.initialized) return;
+        root.dataset.initialized = 'true';
+
+        const works = root.querySelectorAll<HTMLElement>('[data-work]');
+        const buttons = root.querySelectorAll<HTMLButtonElement>('nav button');
+        const status = root.querySelector<HTMLElement>(':scope > [role="status"]')!;
+        const viewer = root.querySelector<HTMLElement>('.viewer')!;
+        const close = viewer.querySelector<HTMLButtonElement>('[data-close]')!;
+        const image = new Image();
+        const loading = viewer.querySelector('p')!;
+        const caption = viewer.querySelector('figcaption span')!;
+        let current = 0;
+        let photo = 0;
+        const galleries = Array.from(works, work => work.querySelectorAll<HTMLAnchorElement>('[data-caption]'));
+
+        function select(index: number) {
+            current = (index + works.length) % works.length;
+            viewer.hidden = true;
+            works.forEach((work, i) => {
+                work.hidden = i !== current;
+                buttons[i].setAttribute('aria-pressed', String(i === current));
+            });
+            status.textContent = works[current].querySelector('h2')!.textContent;
+        }
+
+        function show(index: number) {
+            const gallery = galleries[current];
+            photo = (index + gallery.length) % gallery.length;
+            const source = gallery[photo];
+            image.remove();
+            loading.textContent = '正在加载原图…';
+            loading.hidden = false;
+            image.className = source.className;
+            image.alt = source.querySelector('img')!.alt;
+            image.src = source.href;
+            caption.textContent = source.dataset.caption!;
+        }
+
+        function back() {
+            select(current);
+            galleries[current][photo].focus({ preventScroll: true });
+        }
+
+        buttons.forEach((button, index) => button.addEventListener('click', () => select(index)));
+        galleries.forEach(gallery => gallery.forEach((link, index) => {
+            link.addEventListener('click', event => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                works[current].hidden = true;
+                viewer.hidden = false;
+                viewer.querySelector('h2')!.textContent = works[current].querySelector('h2')!.textContent;
+                show(index);
+                close.focus({ preventScroll: true });
+            });
+        }));
+        image.addEventListener('load', () => {
+            loading.hidden = true;
+            loading.before(image);
+        });
+        image.addEventListener('error', () => { loading.textContent = '图片暂时无法加载'; });
+        close.addEventListener('click', back);
+        viewer.querySelector('[data-prev]')!.addEventListener('click', () => show(photo - 1));
+        viewer.querySelector('[data-next]')!.addEventListener('click', () => show(photo + 1));
+
+        const onKey = (event: KeyboardEvent) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+            const target = event.target;
+            if (!(target instanceof Element) || (target !== document.body && !root.contains(target))) return;
+            if (event.key === 'Escape' && !viewer.hidden) return back();
+            const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+            if (!step || !works.length) return;
+            event.preventDefault();
+            if (!viewer.hidden && !target.closest('nav')) {
+                show(photo + step);
+            } else {
+                select(current + step);
+                buttons[current].focus({ preventScroll: true });
+            }
+        };
+
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('astro:before-swap', () => document.removeEventListener('keydown', onKey), { once: true });
+    });
+</script>
+
+<style>
+    .crafts {
+        --selected: #a63822;
+        container-type: inline-size;
+        max-width: 1012px;
+    }
+
+    :global(html.dark) .crafts { --selected: #ff987a; }
+
+    .crafts :global(:is(a, button):focus-visible) {
+        outline: 2px solid var(--site-accent);
+        outline-offset: 3px;
+    }
+
+    header {
+        min-height: clamp(58px, 9cqi, 90px);
+        border-bottom: 3px double var(--site-ink);
+    }
+
+    h1 { font-size: clamp(35px, 5cqi, 49px); line-height: 1; letter-spacing: -.035em; }
+    h1 img { width: .9em; }
+    em { font-size: clamp(16px, 2.1cqi, 22px); line-height: 1.2; }
+
+    nav {
+        --inset: clamp(14px, 2.6cqi, 25px);
+        border-top: 1px solid color-mix(in srgb, var(--site-ink) 22%, transparent);
+        padding-block: var(--inset) clamp(18px, 3.1cqi, 30px);
+    }
+
+    nav button {
+        position: relative;
+        flex: 1;
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        font-size: clamp(17px, 2.75cqi, 24px);
+        letter-spacing: -.02em;
+        line-height: 1.1;
+    }
+
+    nav img {
+        width: clamp(56px, 8.8cqi, 82px);
+        aspect-ratio: 1;
+        object-fit: contain;
+        margin-bottom: 5px;
+        transform-origin: 50% 80%;
+    }
+
+    nav small {
+        font-size: 12px;
+        line-height: 1.6;
+        letter-spacing: .03em;
+        color: var(--site-muted);
+    }
+
+    nav [aria-pressed='true'] { color: var(--selected); }
+    nav [aria-pressed='true']::before {
+        content: '';
+        position: absolute;
+        top: calc(-2px - var(--inset));
+        width: 70%;
+        height: 3px;
+        background: currentColor;
+    }
+
+    .viewer button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        color: var(--site-muted);
+    }
+
+    .viewer svg {
+        width: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .photo { min-height: clamp(361px, 56.25cqi, 378px); }
+    .photo p { color: var(--site-muted); }
+    .photo :global(img) { width: min(100%, 672px); border-radius: 8px; }
+    .photo :global(.wide) { aspect-ratio: 16 / 9; object-fit: cover; object-position: right; }
+    .photo :global(.panel) {
+        max-width: 428px;
+        aspect-ratio: 478 / 403;
+        border-radius: 3.8% / 4.5%;
+        box-shadow: 0 5px 24px #1518171c;
+    }
+
+    figcaption { font-size: clamp(14px, 1.9cqi, 17px); line-height: 1.65; }
+
+    @media (hover: hover) {
+        nav button:hover { color: var(--selected); }
+        .viewer button:hover { color: var(--site-ink); background: var(--site-rule); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        nav img { transition: transform .32s cubic-bezier(.16, 1, .3, 1); }
+        @media (hover: hover) {
+            nav button:hover img { transform: translateY(-5px) rotate(-4deg) scale(1.05); }
+        }
+        .crafts[data-initialized] :global(.art), .photo :global(img) {
+            animation: appear .28s cubic-bezier(.16, 1, .3, 1);
+        }
+    }
+
+    @keyframes appear {
+        from { opacity: .65; transform: translateY(5px); filter: blur(1px); }
+    }
+
+    @container (max-width: 536px) {
+        nav span { display: none; }
+        nav img { width: clamp(48px, 15cqi, 62px); margin-bottom: 2px; }
+        nav small { font-size: clamp(12px, 3.6cqi, 14px); letter-spacing: 0; }
+        .photo { min-height: clamp(245px, 85cqi, 361px); }
+    }
+
+    @container (max-width: 300px) {
+        em { display: none; }
+    }
+</style>

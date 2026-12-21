@@ -16,12 +16,17 @@ const posts = defineCollection({
 const works = defineCollection({
     schema: ({ image }) => z.object({
         title: z.string(),
-        description: z.string(),
-        coverImage: image().optional(),
-        date: z.coerce.date(),
-        link: z.string().url().optional(),
-        tags: z.array(z.string()).optional(),
-        featured: z.boolean().default(false),
+        label: z.string(),
+        order: z.number().int(),
+        link: z.string().url(),
+        coverImage: image(),
+        coverAlt: z.string(),
+        gallery: z.array(z.object({
+            src: image(),
+            thumbnails: z.object({ x2: image(), x3: image() }).optional(),
+            alt: z.string(),
+            caption: z.string(),
+        })).default([]),
     }),
 });
 
