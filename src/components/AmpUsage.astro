@@ -17,7 +17,6 @@ const modelLabel = (name: string) => name.replace(
 	(_, version, initial) => `Gemini ${version} ${initial.toUpperCase()}`,
 );
 const lastDay = daily[daily.length - 1];
-const codexDate = codex.daily[codex.daily.length - 1].date;
 const chartMax = Math.max(50_000_000, Math.ceil(Math.max(...daily.map(day => day.tokens)) / 50_000_000) * 50_000_000);
 const models = [...usage.models].sort((a, b) => b.tokens - a.tokens);
 const displayedModels = [
@@ -40,25 +39,6 @@ const displayedModels = [
 				<span class="sr-only">{total.toLocaleString('zh-CN')}</span>
 				<span class="total-caption">tokens</span>
 			</p>
-			<dl class="sources">
-				<div>
-					<dt>
-						<span class="sr-only">Amp</span>
-						<svg class="amp-mark" viewBox="0 0 1902 827" fill="none" aria-hidden="true" focusable="false">
-							<g transform="matrix(1 0 -0.14054 1 55 0)" fill="currentColor">
-								<path fill-rule="evenodd" d="M514 10H600V610H514V520C460 578 384 610 300 610C134.3 610 0 475.7 0 310C0 144.3 134.3 10 300 10C384 10 460 42 514 100ZM514 310C514 191.8 418.2 96 300 96C181.8 96 86 191.8 86 310C86 428.2 181.8 524 300 524C418.2 524 514 428.2 514 310Z" />
-								<path d="M740 10H826V610H740ZM910 10H996V610H910ZM1080 10H1166V610H1080Z" />
-								<path fill-rule="evenodd" d="M1250 10H1336V100C1390 42 1474 10 1580 10C1745.7 10 1880 144.3 1880 310C1880 475.7 1745.7 610 1580 610C1474 610 1390 578 1336 520V817H1250ZM1794 310C1794 191.8 1698.2 96 1580 96C1461.8 96 1366 191.8 1366 310C1366 428.2 1461.8 524 1580 524C1698.2 524 1794 428.2 1794 310Z" />
-							</g>
-						</svg>
-					</dt>
-					<dd><span aria-hidden="true">{compact(usage.monthlyTokens)}</span><span class="sr-only">{usage.monthlyTokens.toLocaleString('zh-CN')} tokens</span></dd>
-				</div>
-				<div>
-					<dt>Codex{!inSync && <span> · 截至 {shortDate(codexDate)}</span>}</dt>
-					<dd><span aria-hidden="true">{compact(codex.monthlyTokens)}</span><span class="sr-only">{codex.monthlyTokens.toLocaleString('zh-CN')} tokens</span></dd>
-				</div>
-			</dl>
 		</div>
 
 		<figure class="usage-chart">
@@ -128,7 +108,6 @@ const displayedModels = [
 		font-style: italic;
 		color: var(--site-accent);
 	}
-	.amp-mark { display: block; width: 2.125rem; height: 1rem; }
 	.usage-intro { font-family: "Noto Serif SC", serif; font-size: .8125rem; line-height: 1.8; color: var(--site-muted); }
 	.usage-body { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 2rem; padding-block: 2rem; }
 	.period { font-size: .75rem; color: var(--site-muted); }
@@ -136,12 +115,6 @@ const displayedModels = [
 	.total { margin-top: .4rem; font-family: "EB Garamond", serif; font-size: clamp(4rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -.035em; color: var(--site-accent); }
 	.unit { margin-left: .12em; font-size: .52em; font-style: italic; letter-spacing: 0; }
 	.total-caption { margin-left: .6rem; font: italic 1.125rem "EB Garamond", serif; letter-spacing: normal; color: var(--site-muted); }
-	.sources { display: flex; gap: 1.5rem; margin-top: 1.125rem; }
-	.sources > div { display: grid; grid-template-rows: 1fr auto; }
-	.sources > div + div { padding-left: 1.5rem; border-left: 1px solid var(--site-rule); }
-	.sources dt { font-size: .875rem; font-weight: 500; line-height: 1rem; color: var(--site-accent); }
-	.sources dt span { font-size: .6875rem; color: var(--site-muted); font-weight: 400; }
-	.sources dd { margin-top: .3rem; font: 1.5rem/1.1 "EB Garamond", serif; }
 	.usage-chart { min-width: 0; }
 	.usage-chart figcaption { display: flex; justify-content: space-between; gap: 1rem; font-size: .6875rem; color: var(--site-muted); }
 	.usage-chart svg { display: block; width: 100%; margin-top: .5rem; overflow: visible; }
