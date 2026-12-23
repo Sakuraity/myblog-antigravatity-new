@@ -1,13 +1,9 @@
 {
   "source": "Amp usage",
-  "updatedAt": "2026-12-22T03:02:05.174Z",
+  "updatedAt": "2026-12-23T03:01:36.014Z",
   "timezone": "Asia/Shanghai",
-  "monthlyTokens": 1834386985,
+  "monthlyTokens": 1880145660,
   "daily": [
-    {
-      "date": "2026-12-15",
-      "tokens": 148321563
-    },
     {
       "date": "2026-12-16",
       "tokens": 53605364
@@ -31,20 +27,24 @@
     {
       "date": "2026-12-21",
       "tokens": 78555249
+    },
+    {
+      "date": "2026-12-22",
+      "tokens": 45758675
     }
   ],
   "models": [
     {
       "name": "GPT-6.3 Astra",
-      "tokens": 361909860
+      "tokens": 214908132
     },
     {
       "name": "Opus 5.5",
-      "tokens": 74282582
+      "tokens": 110006408
     },
     {
       "name": "google-vertex/gemini-4-neon",
-      "tokens": 30213331
+      "tokens": 38912013
     },
     {
       "name": "GPT-6 Astra",
@@ -60,11 +60,15 @@
     },
     {
       "name": "google-vertex/gemini-3.7-flash",
-      "tokens": 24632
+      "tokens": 22439
     },
     {
-      "name": "GPT-6.1 Terra",
-      "tokens": 6120
+      "name": "google-vertex/gemini-helium",
+      "tokens": 17239
+    },
+    {
+      "name": "Haiku 5.5",
+      "tokens": 7406
     }
   ]
 }
