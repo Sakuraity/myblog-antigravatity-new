@@ -1,13 +1,9 @@
 {
   "source": "Amp usage",
-  "updatedAt": "2026-12-23T03:11:29.734Z",
+  "updatedAt": "2026-12-24T03:01:38.987Z",
   "timezone": "Asia/Shanghai",
-  "monthlyTokens": 1880145660,
+  "monthlyTokens": 1965399243,
   "daily": [
-    {
-      "date": "2026-12-16",
-      "tokens": 53605364
-    },
     {
       "date": "2026-12-17",
       "tokens": 112317601
@@ -31,16 +27,24 @@
     {
       "date": "2026-12-22",
       "tokens": 45758675
+    },
+    {
+      "date": "2026-12-23",
+      "tokens": 85253583
     }
   ],
   "models": [
     {
       "name": "GPT-6.3 Astra",
-      "tokens": 214908132
+      "tokens": 162438015
     },
     {
       "name": "Opus 5.5",
-      "tokens": 110006408
+      "tokens": 110270716
+    },
+    {
+      "name": "Opus 5.6",
+      "tokens": 82048625
     },
     {
       "name": "google-vertex/gemini-4-neon",
@@ -51,24 +55,28 @@
       "tokens": 2228544
     },
     {
+      "name": "Haiku 5.5",
+      "tokens": 1460826
+    },
+    {
+      "name": "Sonnet 5.5",
+      "tokens": 339611
+    },
+    {
       "name": "gpt-image-2.6-sunburst",
-      "tokens": 85881
+      "tokens": 80676
     },
     {
       "name": "Nano Banana 3",
-      "tokens": 49526
+      "tokens": 62203
     },
     {
       "name": "google-vertex/gemini-3.7-flash",
-      "tokens": 22439
+      "tokens": 27339
     },
     {
       "name": "google-vertex/gemini-helium",
       "tokens": 17239
-    },
-    {
-      "name": "Haiku 5.5",
-      "tokens": 7406
     }
   ]
 }
